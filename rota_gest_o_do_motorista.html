@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#202522">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ROTA">
+<title>ROTA — Gestão do Motorista</title>
+<link id="pwaManifest" rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23202522'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='36' fill='%23ffffff'%3ER%3C/text%3E%3Ccircle cx='48' cy='18' r='4' fill='%23449e72'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23202522'/%3E%3Cpath d='M188 156h86c45.3 0 76 26.2 76 66.5 0 29.8-16.8 52.3-43.5 61.2L356 356h-49.5l-43.8-65.5H232V356h-44V156zm44 37v62.5h40c21.5 0 34.5-11.8 34.5-31.2 0-19.5-13-31.3-34.5-31.3h-40z' fill='%23ffffff'/%3E%3Ccircle cx='364' cy='174' r='24' fill='%233f9469'/%3E%3C/svg%3E">
+<script>
+(function(){
+  const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#202522"/><path d="M188 156h86c45.3 0 76 26.2 76 66.5 0 29.8-16.8 52.3-43.5 61.2L356 356h-49.5l-43.8-65.5H232V356h-44V156zm44 37v62.5h40c21.5 0 34.5-11.8 34.5-31.2 0-19.5-13-31.3-34.5-31.3h-40z" fill="#ffffff"/><circle cx="364" cy="174" r="24" fill="#3f9469"/></svg>`;
+  const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+  const manifest = {
+    name: "ROTA — Gestão do Motorista",
+    short_name: "ROTA",
+    description: "Gestão financeira diária e pessoal para motoristas de aplicativo.",
+    start_url: "./",
+    scope: "./",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#f5f5f2",
+    theme_color: "#202522",
+    icons: [
+      { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+      { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+  const link = document.getElementById('pwaManifest');
+  if (link) link.href = URL.createObjectURL(blob);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f2;--paper:#fff;--ink:#202522;--muted:#858b87;--line:#e9ebe7;--green:#315d49;--softgreen:#edf3ee;--yellow:#ffdd00;--red:#b85850;--softred:#f9efed;--radius:17px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{min-height:100vh;width:100%;display:block;padding-bottom:74px}
+.side{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(0,0,0,0.03);height:72px;padding:6px 12px;display:flex;justify-content:center;align-items:center}
+.brand,.nav-label,.side-bottom{display:none}
+.nav{display:flex;flex-direction:row;justify-content:space-around;align-items:center;gap:8px;width:100%;max-width:720px;height:100%}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:1;height:58px;border:0;background:transparent;color:#747a75;padding:6px 4px;border-radius:12px;font-size:11px;font-weight:500;transition:.15s;white-space:nowrap}
+.nav button:hover{background:#f6f7f5}.nav button.active{background:#edf2ee;color:#254b38;font-weight:700}
+.nav-ico{width:28px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:16px;transition:.15s}
+.nav button.active .nav-ico{background:#dce7df;color:#254b38}
+.top-brand{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line);width:100%}
+.brand-icon{width:34px;height:34px;background:#202522;border-radius:11px;color:white;display:grid;place-items:center;font-family:Manrope;font-weight:800;font-size:19px;flex-shrink:0}
+.top-brand strong{font:800 18px Manrope;letter-spacing:-0.8px;display:block;line-height:1}.top-brand small{display:block;color:#989e99;font-size:9px;letter-spacing:1.5px;margin-top:3px}
+.top-platforms{margin-left:auto;display:flex;align-items:center;gap:8px}
+.platforms{display:flex;gap:9px;align-items:center}.uberword{font-family:Arial,sans-serif;font-size:18px;font-weight:600;letter-spacing:-1.3px}
+.main{width:100%;padding:22px 34px 128px;max-width:1100px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:28px}.date-label{font-size:10px;letter-spacing:1.5px;color:#89918a;text-transform:uppercase}.top h1{font:800 26px Manrope;margin:6px 0 0;letter-spacing:-1px}.local-tag{border:1px solid var(--line);border-radius:30px;padding:8px 12px;background:white;color:#818781;font-size:11px}
+.content{animation:enter .2s ease}@keyframes enter{from{opacity:.7;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.heading{margin-bottom:22px}.heading h2{font:700 20px Manrope;margin:0 0 6px;letter-spacing:-.5px}.heading p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.grid{display:grid;gap:14px}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0}.card-label{color:#878d87;font-size:11px;margin-bottom:13px}.big-number{font:800 27px Manrope;letter-spacing:-1px}.card-note{font-size:11px;color:#929891;margin-top:7px}.green{color:var(--green)}.red{color:var(--red)}
+.summary-compact .heading{margin-bottom:14px}.summary-compact .heading h2{font-size:17px;margin-bottom:3px}.summary-compact .heading p{font-size:12px}
+.summary-compact .grid{gap:10px}.summary-compact .card{padding:12px 14px;border-radius:14px}.summary-compact .card-label{font-size:10px;margin-bottom:5px}.summary-compact .big-number{font-size:19px;letter-spacing:-.6px}.summary-compact .card-note{font-size:10px;margin-top:4px;line-height:1.35}
+.summary-compact .section-head{margin:18px 0 10px}.summary-compact .panel{padding:14px 16px;border-radius:14px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 14px}.section-head h3{font:700 15px Manrope;margin:0}.section-head span{font-size:11px;color:var(--muted)}
+.primary{border:0;background:var(--green);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;font-size:13px}.primary:hover{background:#254a37}.secondary{border:1px solid #dfe3de;background:white;color:#343b36;padding:10px 15px;border-radius:9px;font-weight:600;font-size:12px}.danger{background:var(--softred);color:var(--red);border:1px solid #f0dfdc;padding:10px 15px;border-radius:9px;font-weight:700;font-size:12px}
+.empty{padding:35px 15px;text-align:center}.empty-icon{width:53px;height:53px;border-radius:16px;background:#f0f3ef;display:grid;place-items:center;margin:0 auto 15px;font-size:23px;color:var(--green)}.empty h3{font:700 16px Manrope;margin:0 0 8px}.empty p{font-size:12px;color:#929891;line-height:1.7;max-width:370px;margin:0 auto 18px}
+.metric-progress{height:7px;border-radius:20px;background:#eff1ed;overflow:hidden;margin-top:14px}.metric-progress div{height:100%;background:#547b65;border-radius:20px}.stat-line{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-top:13px}.stat-line span:first-child{color:#838a84}
+.table-list{display:flex;flex-direction:column}.list-row{padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.list-row:last-child{border-bottom:0}.list-row strong{font-size:12px}.list-row small{display:block;color:#939a94;margin-top:4px;font-size:10px}.list-row.clickable{cursor:pointer;padding:14px 10px;margin:0 -10px;border-radius:11px;transition:background .15s}.list-row.clickable:hover{background:#f6f8f6}.row-right{text-align:right;font-size:12px;font-weight:700;white-space:nowrap}.row-right small{font-weight:400}.badge{display:inline-flex;border-radius:20px;background:#f1f3f0;padding:5px 8px;color:#69736a;font-size:10px}.badge.live{background:#edf4ed;color:#386d4d}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{min-width:0;display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:700;color:#616a62}.field input,.field select{width:100%;border:1px solid #e2e6e1;background:white;border-radius:9px;padding:11px 12px;color:#313831;outline:none;min-width:0;font-size:13px}.field input:focus,.field select:focus{border-color:#74947f;box-shadow:0 0 0 3px #edf3ee}.field input::placeholder{color:#b2b8b2}.help{font-size:10px;color:#949b94;line-height:1.5}.form-section{margin:0 0 19px}.form-section h3{font:700 14px Manrope;margin:0 0 14px}.form-section p{font-size:11px;color:#929891;margin:-5px 0 14px;line-height:1.5}.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px;flex-wrap:wrap}
+.journey-banner{background:#202822;color:white;padding:25px;border-radius:18px;display:flex;justify-content:space-between;align-items:center;gap:20px}.journey-banner h2{font:700 20px Manrope;margin:14px 0 7px}.journey-banner p{color:#c2cec4;font-size:12px;margin:0;line-height:1.6}.journey-time{font:800 26px Manrope;letter-spacing:1px;margin-top:9px}.journey-actions{display:flex;flex-direction:column;gap:10px;min-width:165px}.journey-actions .primary{background:#e7efdf;color:#274633}.journey-actions .secondary{background:transparent;border-color:#67736a;color:white}
+.fab{position:fixed;bottom:86px;right:24px;background:#253b2e;color:white;border:0;border-radius:30px;padding:13px 18px;display:flex;gap:8px;align-items:center;box-shadow:0 7px 25px #263e2c2a;font-weight:700;z-index:25}.fab b{font-size:20px;font-weight:400}.fab:hover{background:#315d49;transform:translateY(-2px)}
+.modal-bg{position:fixed;inset:0;background:#171d19a6;z-index:99;display:flex;align-items:center;justify-content:center;padding:15px}.modal{background:white;border-radius:18px;padding:24px;width:min(510px,100%);max-height:88vh;overflow:auto;box-shadow:0 15px 65px #17241a38}.modal h2{font:800 19px Manrope;margin:0 0 7px}.modal p{font-size:12px;color:#818981;line-height:1.6;margin:0 0 19px}.close-x{border:0;background:#f2f4f1;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;color:#555}.toast{position:fixed;bottom:146px;left:50%;transform:translateX(-50%);background:#26392c;color:white;padding:11px 17px;border-radius:10px;font-size:12px;z-index:120;box-shadow:0 5px 20px #0002;max-width:90vw;text-align:center}.rule{border-top:1px solid var(--line);margin:20px 0}
+.btn-remove-exp{border:1px solid #f0dfdc;background:var(--softred);color:var(--red);border-radius:9px;width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;font-weight:700}
+.summary-calc-panel{margin-top:16px;background:#edf3ee;border-color:#d5e2d7}
+.calc-highlight{background:white;border:1px solid #dce6de;border-radius:13px;padding:14px}
+.calc-highlight .card-label{color:#5e6c62;margin-bottom:6px}
+.calc-highlight .big-number{font-size:21px;color:#254b38}
+.android-top-overlay{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 20px));z-index:250;border-radius:18px;padding:15px 16px;box-shadow:0 16px 44px rgba(0,0,0,0.45);border:2px solid #dfe3de;background:#1e2421;color:#fff;animation:dropOverlay .25s cubic-bezier(.16,1,.3,1);overflow:hidden}
+@keyframes dropOverlay{from{opacity:0;transform:translate(-50%,-22px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.android-top-overlay.go{background:#163024;border-color:#449e72}
+.android-top-overlay.warn{background:#33280d;border-color:#e5b336}
+.android-top-overlay.stop{background:#381715;border-color:#d96259}
+.overlay-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.overlay-brand{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;opacity:.9}
+.overlay-brand span{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:rgba(255,255,255,0.16);font-family:Manrope}
+.overlay-verdict-title{font:800 18px Manrope;letter-spacing:-.4px;margin:2px 0 4px}
+.overlay-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.overlay-metric-box{background:rgba(255,255,255,0.1);border-radius:10px;padding:7px 9px}
+.overlay-metric-box small{display:block;font-size:9.5px;opacity:.78;margin-bottom:2px}
+.overlay-metric-box strong{font-size:13px;font-family:Manrope}
+.overlay-timer-bar{position:absolute;bottom:0;left:0;height:3px;background:rgba(255,255,255,0.75);width:100%;animation:shrink5s 5s linear forwards}
+@keyframes shrink5s{from{width:100%}to{width:0%}}
+.payoff-hero{background:linear-gradient(135deg,#1d2621 0%,#283b31 100%);color:#fff;border-radius:18px;padding:22px;margin-bottom:16px;position:relative;overflow:hidden}
+.payoff-hero h3{font:800 18px Manrope;margin:6px 0 6px;letter-spacing:-.4px}
+.payoff-hero p{color:#c9d6cc;font-size:12px;margin:0;line-height:1.55}
+.chart-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:155px;padding-top:18px;margin-top:8px}
+.chart-col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart-bar-wrap{width:100%;max-width:38px;height:105px;background:#f1f3ef;border-radius:10px;display:flex;align-items:flex-end;overflow:hidden;position:relative}
+.chart-bar-fill{width:100%;border-radius:10px;transition:height .4s ease}
+.chart-val{font-size:9.5px;font-weight:700;color:#4f5851}
+.chart-lbl{font-size:10px;font-weight:700;color:#68706a}
+.donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut-ring{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;position:relative}
+.donut-hole{width:76px;height:76px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut-hole strong{font:800 13px Manrope;color:#202522}
+.donut-hole small{font-size:9px;color:#858b87}
+.legend-list{flex:1;min-width:190px;display:flex;flex-direction:column;gap:8px}
+.legend-item{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:7px}
+.status-pill{display:inline-flex;align-items:center;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.status-pill.late{background:#f9efed;color:#b85850}
+.status-pill.pending{background:#fef7e6;color:#9a6b12}
+.status-pill.paid{background:#edf3ee;color:#315d49}
+.status-pill.payroll{background:#eef2f7;color:#425b76}
+.pay-btn{border:1px solid #cfe0d4;background:#edf3ee;color:#254b38;padding:6px 11px;border-radius:8px;font-size:11px;font-weight:700}
+.pay-btn:hover{background:#dce9df}
+.subtabs{display:flex;gap:6px;background:#ebede9;padding:4px;border-radius:12px;margin-bottom:16px;overflow-x:auto}
+.subtabs button{flex:1;border:0;background:transparent;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:600;color:#626a63;white-space:nowrap;transition:.15s}
+.subtabs button.active{background:#fff;color:#202522;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.acc-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.acc-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.acc-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0}
+.cc-card{background:linear-gradient(135deg,#25222b 0%,#3c2a4d 100%);color:#fff;border-radius:16px;padding:16px;position:relative;overflow:hidden}
+.cc-card.riachuelo{background:linear-gradient(135deg,#1f292e 0%,#2c4654 100%)}
+.cc-card.other{background:linear-gradient(135deg,#1f2b24 0%,#2d4a3a 100%)}
+.cc-bar{height:6px;background:rgba(255,255,255,0.18);border-radius:10px;overflow:hidden;margin:10px 0 6px}
+.cc-bar div{height:100%;background:#7ee2a8;border-radius:10px}
+.goal-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px}
+@media print{.side,.fab,.top-platforms,#overlayRoot,#modalRoot,button{display:none!important}.main{padding:0!important}}
+@media(max-width:1050px){.grid.four{grid-template-columns:repeat(2,1fr)}.main{padding:20px 23px 128px}}
+@media(max-width:700px){.side{height:64px;padding:6px 10px}.nav{gap:6px}.nav button{font-size:0;padding:6px;gap:0;height:48px}.nav-ico{width:38px;height:36px;font-size:19px}.main{padding:14px 12px 118px}.top-brand{margin-bottom:10px;padding-bottom:10px}.top{margin-bottom:16px}.top h1{font-size:21px}.local-tag{font-size:9px;padding:6px 10px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card{padding:13px}.big-number{font-size:20px}.summary-compact .grid{gap:8px}.summary-compact .card{padding:10px 11px}.summary-compact .card-label{font-size:9.5px;margin-bottom:4px}.summary-compact .big-number{font-size:16px}.summary-compact .card-note{font-size:9.5px}.panel{padding:15px}.journey-banner{align-items:flex-start;flex-direction:column}.journey-actions{width:100%;flex-direction:row;flex-wrap:wrap}.journey-actions>*{flex:1;min-width:130px}.fab{bottom:78px;right:15px}.chart-bars{gap:5px}}
+@media(max-width:410px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.summary-compact .grid.three .card{padding:9px 8px}.summary-compact .grid.three .big-number{font-size:14px}.journey-time{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="side">
+  <div class="brand"><div class="brand-icon"><svg viewBox="0 0 40 40" width="24" height="24"><text x="20" y="28" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="24" fill="#ffffff">R</text><circle cx="31" cy="10" r="3" fill="#449e72"/></svg></div><div><strong>ROTA</strong><small>GESTÃO DO MOTORISTA</small></div></div>
+  <div class="nav-label">MENU PRINCIPAL</div>
+  <nav class="nav" id="nav">
+   <button class="active" data-tab="summary" title="Resumo" aria-label="Resumo"><span class="nav-ico">◫</span>Resumo</button>
+   <button data-tab="pilot" title="Central do Piloto" aria-label="Central do Piloto"><span class="nav-ico">◉</span>Central do Piloto</button>
+   <button data-tab="personal" title="Finanças pessoal" aria-label="Finanças pessoal"><span class="nav-ico">↗</span>Finanças pessoal</button>
+   <button data-tab="control" title="Central de Controle" aria-label="Central de Controle"><span class="nav-ico">⚙</span>Central de Controle</button>
+   <button data-tab="profile" title="Motorista" aria-label="Motorista"><span class="nav-ico">○</span>Motorista</button>
+  </nav>
+  <div class="side-bottom"><div class="nav-label">PLATAFORMAS</div><div class="platforms"><span style="display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#ffdd00;color:#202522;font-weight:800">99</span><span class="uberword">Uber</span></div><p>Seu trabalho organizado.<br>Seus resultados sob controle.</p></div>
+ </aside>
+ <main class="main">
+  <header class="top">
+   <div class="top-brand">
+    <div class="brand-icon"><svg viewBox="0 0 40 40" width="24" height="24"><text x="20" y="28" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="24" fill="#ffffff">R</text><circle cx="31" cy="10" r="3" fill="#449e72"/></svg></div>
+    <div><strong>ROTA</strong><small>GESTÃO DO MOTORISTA</small></div>
+    <div class="top-platforms">
+     <span style="display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#ffdd00;color:#202522;font-weight:800;font-size:12px">99</span>
+     <span class="uberword">Uber</span>
+    </div>
+   </div>
+   <div><div class="date-label" id="today"></div><h1 id="pageTitle">Resumo</h1></div>
+   <span class="local-tag" id="storageStatus">● Dados locais</span>
+  </header>
+  <section class="content" id="content"></section>
+ </main>
+</div>
+<button class="fab" id="fab"><b>＋</b> Adicionar</button>
+<div id="overlayRoot"></div>
+<div id="modalRoot"></div>
+<script>
+'use strict';
+const KEY='rota_driver_prototype_v2';
+function currentMonthKey(){
+  const d=new Date();
+  return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+const defaults=()=>({
+  tab:'summary',
+  personalSubTab:'overview',
+  personalSelectedMonth:currentMonthKey(),
+  sessions:[],
+  records:[],
+  activeSession:null,
+  control:{
+    goal:'',
+    workDays:'26',
+    hoursDay:'10',
+    vehicleType:'alugado',
+    rentPeriod:'semanal',
+    vehicleRent:'',
+    vehicleInstallment:'',
+    insurance:'',
+    fuelPrice:'',
+    consumption:'',
+    cellPlan:''
+  },
+  profile:{
+    name:'',
+    city:'',
+    vehicle:'',
+    year:'',
+    plate:'',
+    fuel:'Etanol'
+  },
+  personalPlan:{
+    cltGrossNetInss:0,
+    cltPayDay:'5º dia útil',
+    accounts:[],
+    cards:[],
+    bills:[],
+    goals:[]
+  }
+});
+
+let memoryFallback=null;
+function canUseLocalStorage(){
+  try{
+    const k='__rota_test__';
+    localStorage.setItem(k,'1');
+    localStorage.removeItem(k);
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+const HAS_LS=canUseLocalStorage();
+
+function load(){
+  try{
+    const raw=HAS_LS?localStorage.getItem(KEY):memoryFallback;
+    if(!raw)return defaults();
+    const loaded=JSON.parse(raw);
+    const d=defaults();
+    return{
+      ...d,
+      ...loaded,
+      tab:loaded.tab||'summary',
+      personalSubTab:loaded.personalSubTab||'overview',
+      personalSelectedMonth:loaded.personalSelectedMonth||currentMonthKey(),
+      sessions:Array.isArray(loaded.sessions)?loaded.sessions:[],
+      records:Array.isArray(loaded.records)?loaded.records:[],
+      control:{...d.control,...(loaded.control||{})},
+      profile:{...d.profile,...(loaded.profile||{})},
+      personalPlan:{
+        ...d.personalPlan,
+        ...(loaded.personalPlan||{}),
+        accounts:Array.isArray(loaded.personalPlan?.accounts)?loaded.personalPlan.accounts:[],
+        cards:Array.isArray(loaded.personalPlan?.cards)?loaded.personalPlan.cards:[],
+        bills:Array.isArray(loaded.personalPlan?.bills)?loaded.personalPlan.bills:[],
+        goals:Array.isArray(loaded.personalPlan?.goals)?loaded.personalPlan.goals:[]
+      }
+    };
+  }catch(e){
+    return defaults();
+  }
+}
+
+let state=load();
+function save(){
+  const raw=JSON.stringify(state);
+  if(HAS_LS){
+    try{localStorage.setItem(KEY,raw);}catch(e){memoryFallback=raw;}
+  }else{
+    memoryFallback=raw;
+  }
+}
+
+const $=id=>document.getElementById(id);
+const content=$('content');
+const modalRoot=$('modalRoot');
+const overlayRoot=$('overlayRoot');
+const TITLES={summary:'Resumo',pilot:'Central do Piloto',personal:'Finanças pessoal',control:'Central de Controle',profile:'Motorista'};
+
+function num(v){const n=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(n)&&n>0?n:0}
+function signedNum(v){const n=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(n)?n:0}
+function brl(v){return(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function dateKey(d){const x=new Date(d);return`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`}
+function durationText(ms){const m=Math.max(1,Math.floor(ms/60000));const h=Math.floor(m/60);const r=m%60;return h>0?`${h}h ${String(r).padStart(2,'0')}m`:`${r}m`}
+
+const BANK_PRESETS=[
+  {id:'nubank',name:'Nubank',bg:'#820AD1',fg:'#ffffff',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 17V10a3.5 3.5 0 0 1 7 0v7M12 10a3.5 3.5 0 0 1 7 0v7"/></svg>'},
+  {id:'caixa',name:'Caixa Econômica',bg:'#005CA9',fg:'#ffffff',svg:'<svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 6h5l4 6-4 6H5l4-6-4-6z" fill="#ffffff"/><path d="M19 6h-5l-4 6 4 6h5l-4-6 4-6z" fill="#F39200"/></svg>'},
+  {id:'inter',name:'Inter',bg:'#FF7A00',fg:'#ffffff',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="6.2" r="1.8"/><rect x="10.4" y="10" width="3.2" height="8.5" rx="1.5"/></svg>'},
+  {id:'bb',name:'Banco do Brasil',bg:'#FFEF00',fg:'#003DA5',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#003DA5" stroke-width="2.2"><path d="M12 4l7 5-7 5-7-5 7-5z"/><path d="M12 10l7 5-7 5-7-5 7-5z"/></svg>'},
+  {id:'bradesco',name:'Bradesco',bg:'#CC092F',fg:'#ffffff',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15c2.5-4.5 9.5-4.5 12 0"/><path d="M9 17.5c1.5-2.5 4.5-2.5 6 0"/><circle cx="12" cy="8.5" r="1.6" fill="currentColor" stroke="none"/></svg>'},
+  {id:'santander',name:'Santander',bg:'#EC0000',fg:'#ffffff',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.5 5c0 2.5-2.2 3.5-2.2 5.8 0 1.4 1.1 2.4 2.5 2.4 1.7 0 3.2-1.4 3.2-3.4 0-1.9-1.4-3.6-3.5-4.8zM7 15.5c0 2.3 2.3 3.8 5.2 3.8 3.1 0 5.3-1.6 5.3-3.8 0-1.5-1.2-2.6-2.8-2.6-1.3 0-2.2.8-2.2 1.8 0 .9.8 1.6 1.8 1.6-.6.7-1.6 1-2.6 1-1.9 0-3.3-.9-3.3-2.2 0-.6.3-1.1.7-1.5-1.3.3-2.1 1-2.1 1.9z"/></svg>'},
+  {id:'picpay',name:'PicPay',bg:'#11C76F',fg:'#ffffff',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18V7h5.2a3.3 3.3 0 0 1 0 6.6H7"/><rect x="14.5" y="5.5" width="4" height="4" rx="1"/></svg>'},
+  {id:'mercadopago',name:'Mercado Pago',bg:'#009EE3',fg:'#ffffff',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="8" ry="5.5"/><path d="M8.5 12.2l2.3 1.8 4.7-3.6"/></svg>'},
+  {id:'uber',name:'Uber Conta',bg:'#141414',fg:'#ffffff',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M7.5 6.5v6.2a4.5 4.5 0 0 0 9 0V6.5"/></svg>'},
+  {id:'99pay',name:'99Pay',bg:'#FFDD00',fg:'#202522',svg:'<svg viewBox="0 0 24 24" width="18" height="18"><text x="12" y="16" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="11.5" fill="#202522">99</text></svg>'}
+];
+
+function getBankPreset(bankIdOrName){
+  const q=String(bankIdOrName||'').toLowerCase();
+  return BANK_PRESETS.find(b=>b.id===q || q.includes(b.id) || q.includes(b.name.toLowerCase()))
+    || {id:'custom',name:bankIdOrName||'Banco',bg:'#315d49',fg:'#ffffff',svg:`<span style="font-weight:800;font-size:14px">${esc((bankIdOrName||'B')[0].toUpperCase())}</span>`};
+}
+
+function renderBankBadge(bankIdOrName,size=34){
+  const b=getBankPreset(bankIdOrName);
+  return`<div class="acc-icon" style="width:${size}px;height:${size}px;background:${b.bg};color:${b.fg}">${b.svg}</div>`;
+}
+
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(x=>x.remove());
+  const d=document.createElement('div');
+  d.className='toast';
+  d.textContent=msg;
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),2700);
+}
+
+function openModal(html){
+  modalRoot.innerHTML=`<div class="modal-bg"><div class="modal">${html}</div></div>`;
+  modalRoot.querySelector('.modal-bg').onclick=e=>{if(e.target.classList.contains('modal-bg'))closeModal()};
+  const x=modalRoot.querySelector('.close-x');
+  if(x)x.onclick=closeModal;
+}
+function closeModal(){modalRoot.innerHTML=''}
+
+function sessionPlatformSum(s){return signedNum(s.rev99Platform)+signedNum(s.revUberPlatform)}
+function sessionCashSum(s){return num(s.rev99Cash)+num(s.revUberCash)}
+function sessionRev(s){
+  if(s.rev99Platform!==undefined||s.revUberPlatform!==undefined){
+    return sessionPlatformSum(s)+sessionCashSum(s);
+  }
+  return num(s.revenue);
+}
+function sessionExpensesTotal(s){
+  if(Array.isArray(s.expenses))return s.expenses.reduce((a,x)=>a+num(x.amount),0);
+  return num(s.fuel)+num(s.extra);
+}
+function sessionNet(s){return sessionRev(s)-sessionExpensesTotal(s)}
+
+function getMonthLabel(ym){
+  const [y,m]=String(ym||currentMonthKey()).split('-').map(Number);
+  const dt=new Date(y||2026,(m||12)-1,1);
+  return dt.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
+}
+
+function shiftMonthKey(ym,delta){
+  const [y,m]=String(ym||currentMonthKey()).split('-').map(Number);
+  const dt=new Date(y||2026,(m||12)-1+delta,1);
+  return`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`;
+}
+
+function getBillsForMonth(ym){
+  const [ty,tm]=String(ym||currentMonthKey()).split('-').map(Number);
+  const targetIndex=(ty*12)+(tm-1);
+  const result=[];
+  (state.personalPlan.bills||[]).forEach(b=>{
+    const baseDate=b.dueDate||dateKey(new Date());
+    const [by,bm,bd]=baseDate.split('-').map(Number);
+    const baseIndex=(by*12)+(bm-1);
+    const totalInst=Math.max(1,num(b.installmentTotal)||1);
+    const curInst=Math.max(1,num(b.installmentCur)||1);
+    const diff=targetIndex-baseIndex;
+
+    if(diff===0){
+      result.push({...b,displayDate:baseDate,isProjected:false});
+    }else if(diff>0){
+      if(totalInst>1){
+        const instAtMonth=curInst+diff;
+        if(instAtMonth<=totalInst){
+          const maxDay=new Date(ty,tm,0).getDate();
+          const dayStr=String(Math.min(bd||10,maxDay)).padStart(2,'0');
+          result.push({
+            ...b,
+            displayDate:`${ty}-${String(tm).padStart(2,'0')}-${dayStr}`,
+            installmentCur:instAtMonth,
+            status:b.source==='payroll'?'payroll':'pending',
+            isProjected:true
+          });
+        }
+      }else if(b.recurring){
+        const maxDay=new Date(ty,tm,0).getDate();
+        const dayStr=String(Math.min(bd||10,maxDay)).padStart(2,'0');
+        result.push({
+          ...b,
+          displayDate:`${ty}-${String(tm).padStart(2,'0')}-${dayStr}`,
+          status:b.source==='payroll'?'payroll':'pending',
+          isProjected:true
+        });
+      }
+    }
+  });
+  return result.sort((a,b)=>String(a.displayDate||'').localeCompare(String(b.displayDate||'')));
+}
+
+function getCardInvoiceTotal(cardId){
+  return state.records
+    .filter(r=>r.scope==='Pessoal' && r.type==='Despesa' && r.cardId===cardId && !r.invoicePaid)
+    .reduce((a,r)=>a+num(r.amount),0);
+}
+
+function getCardCommittedLimit(cardId){
+  const openInv=getCardInvoiceTotal(cardId);
+  const futureBills=(state.personalPlan.bills||[])
+    .filter(b=>b.cardId===cardId && b.status!=='paid')
+    .reduce((a,b)=>{
+      const rem=Math.max(1,(num(b.installmentTotal)||1)-(num(b.installmentCur)||1)+1);
+      return a+(num(b.amount)*rem);
+    },0);
+  return openInv+futureBills;
+}
+
+function buildPayoffProjection(){
+  const cltBase=num(state.personalPlan?.cltGrossNetInss);
+  const bills=state.personalPlan?.bills||[];
+  const payrollDiscount=bills.filter(b=>b.source==='payroll').reduce((a,b)=>a+num(b.amount),0);
+  const netCltCash=Math.max(0,cltBase-payrollDiscount);
+  const outOfPocketBills=bills.filter(b=>b.source!=='payroll');
+  const outOfPocketTotal=outOfPocketBills.reduce((a,b)=>a+num(b.amount),0);
+  const paidOutOfPocket=outOfPocketBills.filter(b=>b.status==='paid').reduce((a,b)=>a+num(b.amount),0);
+  const remainingOutOfPocket=Math.max(0,outOfPocketTotal-paidOutOfPocket);
+  const driverTransfers=state.records
+    .filter(r=>r.scope==='Pessoal' && r.type==='Receita' && r.fromDriver)
+    .reduce((a,r)=>a+num(r.amount),0);
+  const appsComplementNeeded=Math.max(0,outOfPocketTotal-netCltCash);
+
+  const catTotals={moradia:0,cartoes:0,emprestimos:0,parcelas:0};
+  bills.forEach(b=>{
+    const v=num(b.amount);
+    if(b.category==='Moradia')catTotals.moradia+=v;
+    else if(b.category==='Cartão')catTotals.cartoes+=v;
+    else if(b.category==='Empréstimo')catTotals.emprestimos+=v;
+    else catTotals.parcelas+=v;
+  });
+
+  const baseYm=state.personalSelectedMonth||currentMonthKey();
+  const months=Array.from({length:6},(_,idx)=>{
+    const k=shiftMonthKey(baseYm,idx);
+    const [yy,mm]=k.split('-').map(Number);
+    const lbl=new Date(yy,mm-1,1).toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
+    const shortLbl=`${lbl.charAt(0).toUpperCase()+lbl.slice(1)}/${String(yy).slice(2)}`;
+    const mb=getBillsForMonth(k);
+    const tot=mb.reduce((a,x)=>a+num(x.amount),0);
+    return{key:k,label:shortLbl,total:tot};
+  });
+
+  return{
+    cltBase,
+    payrollDiscount,
+    netCltCash,
+    outOfPocketTotal,
+    paidOutOfPocket,
+    remainingOutOfPocket,
+    driverTransfers,
+    appsComplementNeeded,
+    catTotals,
+    months
+  };
+}
+
+function calculateControlGoals(c){
+  const goal=num(c.goal);
+  const days=Math.max(1,num(c.workDays)||26);
+  const hours=Math.max(1,num(c.hoursDay)||10);
+  const rentVal=num(c.vehicleRent);
+  const monthlyRent=c.vehicleType==='alugado'?(c.rentPeriod==='semanal'?rentVal*4.33:rentVal):num(c.vehicleInstallment);
+  const fixedMonth=monthlyRent+num(c.insurance)+num(c.cellPlan);
+  const fuelPrice=num(c.fuelPrice);
+  const cons=num(c.consumption);
+  const costPerKm=(fuelPrice>0&&cons>0)?(fuelPrice/cons):0;
+  const dailyFixed=fixedMonth/days;
+  const dailyNetTarget=(goal/days)+dailyFixed;
+  const hourlyGross=hours>0?(dailyNetTarget*1.22)/hours:0;
+  return{monthlyRent,fixedMonth,costPerKm,dailyFixed,dailyNetTarget,hourlyGross};
+}
+
+function metrics(){
+  const now=new Date();
+  const todayStr=dateKey(now);
+  const monthPrefix=todayStr.slice(0,7);
+  const weekAgo=now.getTime()-(7*86400000);
+
+  let dayRev=0,dayCost=0,weekNet=0,weekKm=0,monthRev=0,monthCost=0,monthKm=0,monthMs=0;
+  let platformBalance=0,cashBalance=0;
+
+  state.sessions.forEach(s=>{
+    const end=s.endTime||s.startTime||Date.now();
+    const dStr=dateKey(end);
+    const rev=sessionRev(s);
+    const cost=sessionExpensesTotal(s);
+    const net=rev-cost;
+    const km=Math.max(0,num(s.endKm)-num(s.startKm));
+    const ms=Math.max(0,(s.endTime||0)-(s.startTime||0));
+
+    platformBalance+=sessionPlatformSum(s);
+    cashBalance+=sessionCashSum(s);
+    cost&&((s.expenses||[]).forEach(e=>{
+      if(e.payMethod==='Espécie')cashBalance-=num(e.amount);
+      else if(e.payMethod==='Digital/App')platformBalance-=num(e.amount);
+    }));
+
+    if(dStr===todayStr){
+      dayRev+=rev;
+      dayCost+=cost;
+    }
+    if(end>=weekAgo){
+      weekNet+=net;
+      weekKm+=km;
+    }
+    if(dStr.startsWith(monthPrefix)){
+      monthRev+=rev;
+      monthCost+=cost;
+      monthKm+=km;
+      monthMs+=ms;
+    }
+  });
+
+  state.records.filter(r=>r.scope==='Motorista').forEach(r=>{
+    const amt=num(r.amount);
+    const isExp=r.type==='Despesa';
+    if(r.paymentMethod==='Espécie')cashBalance+=isExp?-amt:amt;
+    else platformBalance+=isExp?-amt:amt;
+    if(String(r.date||'').startsWith(monthPrefix)){
+      if(isExp)monthCost+=amt;
+      else monthRev+=amt;
+    }
+  });
+
+  if(state.activeSession){
+    (state.activeSession.expenses||[]).forEach(e=>{
+      dayCost+=num(e.amount);
+      monthCost+=num(e.amount);
+      if(e.payMethod==='Espécie')cashBalance-=num(e.amount);
+      else if(e.payMethod==='Digital/App')platformBalance-=num(e.amount);
+    });
+  }
+
+  return{
+    dayRev,
+    dayCost,
+    dayNet:dayRev-dayCost,
+    weekNet,
+    weekKm,
+    monthRev,
+    monthCost,
+    monthNet:monthRev-monthCost,
+    monthKm,
+    monthHours:monthMs/3600000,
+    platformBalance,
+    cashBalance
+  };
+}
+
+let timerIv=null;
+function setTab(tab){
+  state.tab=tab;
+  save();
+  if(timerIv){clearInterval(timerIv);timerIv=null;}
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  $('pageTitle').textContent=TITLES[tab]||'ROTA';
+  if(tab==='summary')renderSummary();
+  else if(tab==='pilot')renderPilot();
+  else if(tab==='personal')renderPersonal();
+  else if(tab==='control')renderControl();
+  else if(tab==='profile')renderProfile();
+}
+
+function renderSummary(){
+  const m=metrics();
+  const g=calculateControlGoals(state.control);
+  const active=state.activeSession;
+  const pctGoal=g.dailyNetTarget>0?Math.min(100,Math.max(0,Math.round((m.dayNet/g.dailyNetTarget)*100))):0;
+  const recent=[...state.sessions].reverse().slice(0,5);
+
+  const nowDt=new Date();
+  const todayStr=dateKey(nowDt);
+  const in3DaysStr=dateKey(new Date(nowDt.getFullYear(),nowDt.getMonth(),nowDt.getDate()+3));
+  const urgentBills=(state.personalPlan.bills||[]).filter(b=>
+    b.source!=='payroll' && b.status!=='paid' && b.dueDate && b.dueDate<=in3DaysStr
+  ).sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));
+
+  content.innerHTML=`
+    <div class="summary-compact">
+      <div class="heading" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div><h2>Visão geral da operação</h2><p>Acompanhe faturamento, custos, lucro líquido e saldos separados por forma de recebimento.</p></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="secondary" style="padding:7px 11px;font-size:11px" id="btnCopyWhatsappSummary">📋 Relatório WhatsApp</button>
+          <button type="button" class="secondary" style="padding:7px 11px;font-size:11px" id="btnPrintReport">🖨 PDF / Imprimir</button>
+        </div>
+      </div>
+
+      ${urgentBills.length>0?`
+      <div class="panel" style="margin-bottom:14px;background:#fdf4f2;border-color:#ecc9c3;padding:13px 15px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+          <strong style="font:700 13px Manrope;color:#9e3c34">⚠ Alerta de Vencimentos (${urgentBills.length} ${urgentBills.length===1?'conta':'contas'})</strong>
+          <button type="button" class="secondary" style="padding:4px 9px;font-size:10.5px;border-color:#e2bab3;color:#9e3c34" data-action="go-bills">Ver cronograma</button>
+        </div>
+        <div class="table-list">
+          ${urgentBills.slice(0,3).map(b=>{
+            const isOverdue=b.dueDate<todayStr || b.status==='late';
+            const tagTxt=isOverdue?'ATRASADA':(b.dueDate===todayStr?'VENCE HOJE':`Vence ${b.dueDate.split('-').reverse().join('/')}`);
+            return`<div class="list-row" style="padding:8px 0;border-color:#f0dad6">
+              <div>
+                <strong style="font-size:12px">${esc(b.title)}</strong>
+                <small style="color:#9e3c34;font-weight:600">${tagTxt} · ${brl(b.amount)}</small>
+              </div>
+              <button type="button" class="pay-btn" style="background:#b85850;color:#fff;border-color:#b85850" data-urgent-pay="${b.id}">Pagar agora</button>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`:''}
+
+      ${active?`
+      <div class="journey-banner" style="margin-bottom:14px;padding:18px 20px">
+        <div>
+          <span class="badge live">● Expediente em andamento</span>
+          <h2 style="font-size:17px;margin:8px 0 4px">KM inicial: ${num(active.startKm).toLocaleString('pt-BR')} km</h2>
+          <div class="journey-time" id="liveClock" style="font-size:21px;margin-top:4px">${durationText(Date.now()-active.startTime)}</div>
+        </div>
+        <div class="journey-actions">
+          <button type="button" class="secondary" data-action="quick-cost">+ Custo no turno</button>
+          <button type="button" class="primary" data-action="end">Encerrar jornada</button>
+        </div>
+      </div>`:''}
+
+      <div class="grid four">
+        <div class="card"><div class="card-label">Lucro líquido hoje</div><div class="big-number ${m.dayNet>=0?'green':'red'}">${brl(m.dayNet)}</div><div class="card-note">Bruto: ${brl(m.dayRev)} · Custos: ${brl(m.dayCost)}</div></div>
+        <div class="card"><div class="card-label">Digital / Apps</div><div class="big-number ${m.platformBalance>=0?'':'red'}">${brl(m.platformBalance)}</div><div class="card-note">Saldo nas plataformas</div></div>
+        <div class="card"><div class="card-label">Espécie em caixa</div><div class="big-number green">${brl(m.cashBalance)}</div><div class="card-note">Dinheiro físico na mão</div></div>
+        <div class="card"><div class="card-label">Lucro no mês</div><div class="big-number ${m.monthNet>=0?'green':'red'}">${brl(m.monthNet)}</div><div class="card-note">${m.monthKm.toFixed(0)} km rodados</div></div>
+      </div>
+
+      <div class="grid three" style="margin-top:10px">
+        <div class="card"><div class="card-label">Ganho / KM (Mês)</div><div class="big-number">${m.monthKm>0?brl(m.monthRev/m.monthKm):'R$ 0,00'}</div><div class="card-note">Média bruta por km</div></div>
+        <div class="card"><div class="card-label">Ganho / Hora (Mês)</div><div class="big-number">${m.monthHours>0?brl(m.monthRev/m.monthHours):'R$ 0,00'}</div><div class="card-note">${m.monthHours.toFixed(1)}h trabalhadas</div></div>
+        <div class="card"><div class="card-label">Lucro Semana (7d)</div><div class="big-number ${m.weekNet>=0?'green':'red'}">${brl(m.weekNet)}</div><div class="card-note">${m.weekKm.toFixed(0)} km na semana</div></div>
+      </div>
+
+      ${g.dailyNetTarget>0?`
+      <div class="panel" style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+          <strong>Meta líquida diária (${brl(g.dailyNetTarget)})</strong>
+          <span class="green" style="font-weight:700">${pctGoal}% concluído</span>
+        </div>
+        <div class="metric-progress" style="margin-top:8px"><div style="width:${pctGoal}%"></div></div>
+      </div>`:''}
+
+      ${g.monthlyRent>0?(()=>{
+        const weeklyTarget=state.control.rentPeriod==='semanal'?num(state.control.vehicleRent):(g.monthlyRent/4.33);
+        const weekSaved=Math.max(0,m.weekNet);
+        const pctRent=weeklyTarget>0?Math.min(100,Math.round((weekSaved/weeklyTarget)*100)):0;
+        return`
+        <div class="panel" style="margin-top:10px;background:#f8faf8">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+            <strong>🚗 Provisão Semanal Veículo (${brl(weeklyTarget)})</strong>
+            <span class="${pctRent>=100?'green':''}" style="font-weight:700">${brl(Math.min(weekSaved,weeklyTarget))} (${pctRent}%)</span>
+          </div>
+          <div class="metric-progress" style="margin-top:8px"><div style="width:${pctRent}%;background:${pctRent>=100?'#315d49':'#547b65'}"></div></div>
+        </div>`;
+      })():''}
+
+      <div class="section-head"><h3>Últimas jornadas</h3><button type="button" class="secondary" style="padding:6px 11px;font-size:11px" data-action="pilot">Ir para Piloto →</button></div>
+      <div class="panel">
+        ${recent.length===0?`<div class="empty" style="padding:22px 10px"><div class="empty-icon">◉</div><h3>Nenhuma jornada registrada</h3><p>Inicie seu primeiro expediente na Central do Piloto para acompanhar seus ganhos e custos reais.</p><button type="button" class="primary" data-action="start">Iniciar expediente</button></div>`:`
+        <div class="table-list">
+          ${recent.map((s,i)=>{
+            const realIdx=state.sessions.length-1-i;
+            const km=Math.max(0,num(s.endKm)-num(s.startKm));
+            const net=sessionNet(s);
+            return`<div class="list-row clickable" data-session-idx="${realIdx}">
+              <div>
+                <strong>${new Date(s.endTime||s.startTime).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})} · ${km.toFixed(1)} km</strong>
+                <small>Bruto ${brl(sessionRev(s))} · Custos ${brl(sessionExpensesTotal(s))} · ${durationText((s.endTime||0)-(s.startTime||0))}</small>
+              </div>
+              <div class="row-right ${net>=0?'green':'red'}">${brl(net)}<small>Toque p/ detalhes</small></div>
+            </div>`;
+          }).join('')}
+        </div>`}
+      </div>
+    </div>
+  `;
+
+  if(active){
+    timerIv=setInterval(()=>{
+      const el=$('liveClock');
+      if(el)el.textContent=durationText(Date.now()-active.startTime);
+    },15000);
+  }
+  if($('btnCopyWhatsappSummary'))$('btnCopyWhatsappSummary').onclick=copyWhatsappMonthlyReport;
+  if($('btnPrintReport'))$('btnPrintReport').onclick=openPrintableReportModal;
+  content.querySelectorAll('[data-urgent-pay]').forEach(btn=>{
+    btn.onclick=()=>{
+      const bill=(state.personalPlan.bills||[]).find(b=>String(b.id)===String(btn.dataset.urgentPay));
+      if(bill)openPayBillModal(bill);
+    };
+  });
+}
+
+function buildMonthlyReportText(){
+  const m=metrics();
+  const proj=buildPayoffProjection();
+  const monthLabel=new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).toUpperCase();
+  const lines=[
+    `📊 *RESUMO ROTA — ${monthLabel}*`,
+    ``,
+    `🚗 *OPERAÇÃO MOTORISTA*`,
+    `• Faturamento bruto (mês): ${brl(m.monthRev)}`,
+    `• Custos operacionais (mês): -${brl(m.monthCost)}`,
+    `• Lucro líquido (mês): *${brl(m.monthNet)}*`,
+    `• KM rodados: ${m.monthKm.toFixed(0)} km (${m.monthKm>0?brl(m.monthRev/m.monthKm):'R$ 0,00'}/km)`,
+    `• Saldo Digital/Apps: ${brl(m.platformBalance)} | Espécie: ${brl(m.cashBalance)}`,
+    ``,
+    `🏠 *FINANÇAS PESSOAL*`,
+    `• Salário / Renda fixa líquida: ${brl(proj.netCltCash)}`,
+    `• Contas já pagas no mês: ${brl(proj.paidOutOfPocket)}`,
+    `• Contas pendentes no mês: ${brl(proj.remainingOutOfPocket)}`,
+    `• Transferido Apps → Pessoal: ${brl(proj.driverTransfers)}`,
+    ``,
+    `_Gerado pelo app ROTA — Gestão do Motorista_`
+  ];
+  return lines.join('\n');
+}
+
+function copyWhatsappMonthlyReport(){
+  const text=buildMonthlyReportText();
+  const ta=document.createElement('textarea');
+  ta.value=text;
+  ta.style.position='fixed';
+  ta.style.opacity='0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{
+    document.execCommand('copy');
+    toast('Relatório copiado! Cole direto no WhatsApp.');
+  }catch(e){
+    openPrintableReportModal();
+  }
+  ta.remove();
+}
+
+function openPrintableReportModal(){
+  const text=buildMonthlyReportText();
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Relatório Mensal (PDF / WhatsApp)</h2><p>Copie o resumo formatado para enviar no WhatsApp ou gere o PDF pelo diálogo de impressão do aparelho.</p>
+    <pre style="white-space:pre-wrap;background:#f5f7f5;border:1px solid var(--line);border-radius:12px;padding:13px;font:12px/1.55 'DM Sans',sans-serif;color:#202522;max-height:46vh;overflow:auto">${esc(text)}</pre>
+    <div class="form-actions">
+      <button type="button" class="secondary" id="repCopyBtn">📋 Copiar texto</button>
+      <button type="button" class="primary" id="repPrintBtn">🖨 Salvar PDF / Imprimir</button>
+    </div>`);
+  $('repCopyBtn').onclick=copyWhatsappMonthlyReport;
+  $('repPrintBtn').onclick=()=>{
+    closeModal();
+    window.print();
+  };
+}
+
+function renderPilot(){
+  const active=state.activeSession;
+  const recent=[...state.sessions].reverse().slice(0,8);
+
+  content.innerHTML=`
+    <div class="heading"><h2>Central do Piloto</h2><p>Controle seu expediente, registre custos no turno e acompanhe o histórico das jornadas.</p></div>
+
+    ${active?`
+    <div class="journey-banner">
+      <div>
+        <span class="badge live">● Expediente ativo · Início às ${new Date(active.startTime).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>
+        <h2>KM inicial: ${num(active.startKm).toLocaleString('pt-BR')} km</h2>
+        <p>Custos lançados neste turno: <strong>${brl((active.expenses||[]).reduce((a,x)=>a+num(x.amount),0))}</strong></p>
+        <div class="journey-time" id="pilotClock">${durationText(Date.now()-active.startTime)}</div>
+      </div>
+      <div class="journey-actions">
+        <button type="button" class="secondary" data-action="quick-cost">+ Custo no turno</button>
+        <button type="button" class="primary" data-action="end">Encerrar jornada</button>
+      </div>
+    </div>`:`
+    <div class="journey-banner">
+      <div>
+        <span class="badge">Expediente encerrado</span>
+        <h2>Pronto para iniciar o turno?</h2>
+        <p>Informe o KM inicial do hodômetro para acompanhar tempo trabalhado, ganho/km e lucro líquido real.</p>
+      </div>
+      <div class="journey-actions">
+        <button type="button" class="primary" data-action="start">Iniciar expediente</button>
+      </div>
+    </div>`}
+
+    <div class="section-head"><h3>Histórico de jornadas</h3><span>Toque para ver detalhes ou editar</span></div>
+    <div class="panel">
+      ${recent.length===0?`<div class="empty"><div class="empty-icon">◉</div><h3>Sem jornadas ainda</h3><p>Quando você encerrar um expediente, ele aparecerá aqui com todos os cálculos.</p></div>`:`
+      <div class="table-list">
+        ${recent.map((s,i)=>{
+          const realIdx=state.sessions.length-1-i;
+          const km=Math.max(0,num(s.endKm)-num(s.startKm));
+          const net=sessionNet(s);
+          return`<div class="list-row clickable" data-session-idx="${realIdx}">
+            <div>
+              <strong>${new Date(s.endTime||s.startTime).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})} · ${km.toFixed(1)} km</strong>
+              <small>99: ${brl(signedNum(s.rev99Platform)+num(s.rev99Cash))} · Uber: ${brl(signedNum(s.revUberPlatform)+num(s.revUberCash))} · Custos: ${brl(sessionExpensesTotal(s))}</small>
+            </div>
+            <div class="row-right ${net>=0?'green':'red'}">${brl(net)}<small>${durationText((s.endTime||0)-(s.startTime||0))}</small></div>
+          </div>`;
+        }).join('')}
+      </div>`}
+    </div>
+  `;
+
+  if(active){
+    timerIv=setInterval(()=>{
+      const el=$('pilotClock');
+      if(el)el.textContent=durationText(Date.now()-active.startTime);
+    },15000);
+  }
+}
+
+function renderPersonal(){
+  const sub=state.personalSubTab||'overview';
+  const selMonth=state.personalSelectedMonth||currentMonthKey();
+  const proj=buildPayoffProjection();
+  const accounts=state.personalPlan.accounts||[];
+  const cards=state.personalPlan.cards||[];
+  const goals=state.personalPlan.goals||[];
+
+  const totalAccountsBal=accounts.reduce((a,x)=>a+signedNum(x.balance),0);
+  const totalCardsOpen=cards.reduce((a,c)=>a+getCardInvoiceTotal(c.id),0);
+
+  const monthNavigatorHtml=`
+    <div class="panel" style="padding:11px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <button type="button" class="secondary" style="padding:7px 12px;font-size:11.5px" id="btnPrevMonth">◀ Anterior</button>
+      <div style="text-align:center">
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);display:block">Competência</span>
+        <strong style="font:800 15px Manrope">${getMonthLabel(selMonth)}</strong>
+      </div>
+      <button type="button" class="secondary" style="padding:7px 12px;font-size:11.5px" id="btnNextMonth">Próximo ▶</button>
+    </div>
+  `;
+
+  let subBody='';
+
+  if(sub==='overview'){
+    const maxBar=Math.max(1,...proj.months.map(x=>x.total));
+    const catTotals=proj.catTotals;
+    const rawCatSum=catTotals.moradia+catTotals.cartoes+catTotals.emprestimos+catTotals.parcelas;
+    const sumCat=Math.max(1,rawCatSum);
+    const p1=rawCatSum>0?Math.round((catTotals.moradia/sumCat)*100):0;
+    const p2=rawCatSum>0?Math.round((catTotals.cartoes/sumCat)*100):0;
+    const p3=rawCatSum>0?Math.round((catTotals.emprestimos/sumCat)*100):0;
+
+    subBody=`
+      <div class="payoff-hero">
+        <span class="badge" style="background:rgba(255,255,255,0.14);color:#d7eadc">VISÃO GERAL & QUITAÇÃO</span>
+        <h3>${proj.cltBase>0?`Renda fixa / CLT líquida: ${brl(proj.netCltCash)} / mês`:'Configure sua renda e contas para começar'}</h3>
+        <p>${proj.cltBase>0
+          ?`De ${brl(proj.cltBase)} líquidos, ${brl(proj.payrollDiscount)} saem direto em folha. Faltam <strong>${brl(proj.appsComplementNeeded)}</strong> dos aplicativos para cobrir todas as contas cadastradas.`
+          :'Cadastre suas contas bancárias, cartões de crédito, contas a pagar e sua renda fixa para acompanhar seu saldo e planejamento mês a mês.'}</p>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        ${proj.netCltCash>0?`<button type="button" class="primary" id="btnReceiveClt">💰 Receber Salário (${brl(proj.netCltCash)})</button>`:''}
+        <button type="button" class="secondary" id="btnTransferDriver">⇄ Receber dos Apps</button>
+        <button type="button" class="secondary" id="btnEditClt">⚙ Configurar Renda Fixa / CLT</button>
+      </div>
+
+      <div class="grid four" style="margin-bottom:14px">
+        <div class="card"><div class="card-label">Saldo em Contas</div><div class="big-number ${totalAccountsBal>=0?'green':'red'}">${brl(totalAccountsBal)}</div><div class="card-note">${accounts.length} conta(s) ativa(s)</div></div>
+        <div class="card"><div class="card-label">Faturas Cartões</div><div class="big-number red">${brl(totalCardsOpen)}</div><div class="card-note">${cards.length} cartão(ões)</div></div>
+        <div class="card"><div class="card-label">Contas por fora</div><div class="big-number">${brl(proj.outOfPocketTotal)}</div><div class="card-note">Pago: ${brl(proj.paidOutOfPocket)}</div></div>
+        <div class="card"><div class="card-label">Complemento Apps</div><div class="big-number ${proj.appsComplementNeeded<=0?'green':'red'}">${brl(proj.appsComplementNeeded)}</div><div class="card-note">Meta p/ fechar o mês</div></div>
+      </div>
+
+      <div class="grid two">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font:700 14px Manrope">Projeção de Contas (6 meses)</strong>
+            <span style="font-size:11px;color:var(--muted)">Peso mensal</span>
+          </div>
+          <div class="chart-bars">
+            ${proj.months.map(m=>{
+              const h=m.total>0?Math.max(12,Math.round((m.total/maxBar)*100)):6;
+              const color=m.total>0?'#315d49':'#dfe3de';
+              return`<div class="chart-col">
+                <span class="chart-val">${m.total>0?(Math.round(m.total/100)/10)+'k':'0'}</span>
+                <div class="chart-bar-wrap"><div class="chart-bar-fill" style="height:${h}%;background:${color}"></div></div>
+                <span class="chart-lbl">${m.label}</span>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="panel">
+          <strong style="font:700 14px Manrope;display:block;margin-bottom:12px">Distribuição do Orçamento</strong>
+          <div class="donut-wrap">
+            <div class="donut-ring" style="background:${rawCatSum>0?`conic-gradient(#315d49 0% ${p1}%,#820AD1 ${p1}% ${p1+p2}%,#425b76 ${p1+p2}% ${p1+p2+p3}%,#e09f3e ${p1+p2+p3}% 100%)`:'#e9ebe7'}">
+              <div class="donut-hole"><strong>${brl(rawCatSum)}</strong><small>Total mês</small></div>
+            </div>
+            <div class="legend-list">
+              <div class="legend-item"><span><i class="legend-dot" style="background:#315d49"></i>Moradia & Fixas</span><strong>${brl(catTotals.moradia)}</strong></div>
+              <div class="legend-item"><span><i class="legend-dot" style="background:#820AD1"></i>Cartões</span><strong>${brl(catTotals.cartoes)}</strong></div>
+              <div class="legend-item"><span><i class="legend-dot" style="background:#425b76"></i>Empréstimos</span><strong>${brl(catTotals.emprestimos)}</strong></div>
+              <div class="legend-item"><span><i class="legend-dot" style="background:#e09f3e"></i>Outras Parcelas</span><strong>${brl(catTotals.parcelas)}</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }else if(sub==='accounts'){
+    subBody=`
+      <div class="section-head" style="margin-top:4px">
+        <h3>Minhas Contas Bancárias & Carteiras</h3>
+        <button type="button" class="primary" id="btnCreateAccount">+ Criar conta</button>
+      </div>
+      ${accounts.length===0?`<div class="panel"><div class="empty" style="padding:24px 12px"><div class="empty-icon">🏦</div><h3>Nenhuma conta cadastrada</h3><p>Crie suas contas bancárias ou carteiras para controlar entradas, saídas e saber de onde cada pagamento sai.</p><button type="button" class="primary" id="btnCreateAccountEmpty">+ Criar primeira conta</button></div></div>`:`
+      <div class="grid two">
+        ${accounts.map(acc=>{
+          const bal=signedNum(acc.balance);
+          return`<div class="acc-card">
+            <div class="acc-head">
+              <div style="display:flex;align-items:center;gap:10px">
+                ${renderBankBadge(acc.bankId||acc.bank||acc.name,36)}
+                <div>
+                  <strong style="font-size:13px;display:block">${esc(acc.name)}</strong>
+                  <small style="color:var(--muted);font-size:11px">${esc(acc.bank||'Conta')} · ${esc(acc.type||'Corrente')}</small>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <button type="button" class="secondary" style="padding:6px 10px;font-size:11px" data-edit-acc="${esc(acc.id)}">Editar</button>
+                <button type="button" class="btn-remove-exp" style="width:28px;height:28px" data-del-acc="${esc(acc.id)}" title="Excluir conta">×</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)">
+              <span style="font-size:11px;color:var(--muted)">Saldo disponível</span>
+              <strong class="${bal>=0?'green':'red'}" style="font:800 18px Manrope">${brl(bal)}</strong>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`}
+
+      <div class="section-head">
+        <h3>Meus Cartões de Crédito</h3>
+        <button type="button" class="primary" id="btnCreateCard">+ Novo cartão</button>
+      </div>
+      ${cards.length===0?`<div class="panel"><div class="empty" style="padding:24px 12px"><div class="empty-icon">💳</div><h3>Nenhum cartão cadastrado</h3><p>Adicione seus cartões de crédito para lançar compras à vista ou parceladas e acompanhar o limite disponível.</p><button type="button" class="primary" id="btnCreateCardEmpty">+ Cadastrar cartão</button></div></div>`:`
+      <div class="grid three">
+        ${cards.map(cc=>{
+          const inv=getCardInvoiceTotal(cc.id);
+          const committed=getCardCommittedLimit(cc.id);
+          const lim=Math.max(1,num(cc.limit));
+          const avail=Math.max(0,num(cc.limit)-committed);
+          const pct=Math.min(100,Math.round((committed/lim)*100));
+          const toneClass=cc.color==='riachuelo'?'riachuelo':cc.color==='other'?'other':'';
+          const cardPreset=getBankPreset(cc.bankId||cc.name);
+          return`<div class="cc-card ${toneClass}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+              <div style="display:flex;align-items:center;gap:9px">
+                <div style="width:30px;height:30px;border-radius:9px;background:${cardPreset.bg};color:${cardPreset.fg};display:grid;place-items:center;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.25)">${cardPreset.svg}</div>
+                <div>
+                  <strong style="font:700 14px Manrope;display:block">${esc(cc.name)}</strong>
+                  <span style="font-size:10px;opacity:.8">Fecha dia ${cc.closingDay||28} · Vence dia ${cc.dueDay||5}</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:5px">
+                <button type="button" style="border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.14);color:#fff;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:600" data-edit-card="${esc(cc.id)}">Editar</button>
+                <button type="button" style="border:1px solid rgba(255,140,140,0.4);background:rgba(184,88,80,0.35);color:#fff;border-radius:7px;width:24px;height:24px;display:grid;place-items:center;font-weight:700" data-del-card="${esc(cc.id)}" title="Excluir cartão">×</button>
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <div style="font-size:10px;opacity:.75">Fatura atual</div>
+              <div style="font:800 20px Manrope">${brl(inv)}</div>
+            </div>
+            <div class="cc-bar"><div style="width:${pct}%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;opacity:.85">
+              <span>Disponível: ${brl(avail)}</span>
+              <span>Limite: ${brl(cc.limit)}</span>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:12px">
+              <button type="button" class="secondary" style="flex:1;padding:7px 8px;font-size:11px;background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.25);color:#fff" data-card-buy="${esc(cc.id)}">+ Compra</button>
+              <button type="button" class="primary" style="flex:1;padding:7px 8px;font-size:11px;background:#e7efdf;color:#202522" data-card-pay="${esc(cc.id)}">Pagar fatura</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`}
+    `;
+  }else if(sub==='bills'){
+    const monthBills=getBillsForMonth(selMonth);
+    const mOutPocket=monthBills.filter(b=>b.source!=='payroll').reduce((a,b)=>a+num(b.amount),0);
+    const mPayroll=monthBills.filter(b=>b.source==='payroll').reduce((a,b)=>a+num(b.amount),0);
+    const mPaid=monthBills.filter(b=>b.status==='paid').reduce((a,b)=>a+num(b.amount),0);
+
+    subBody=`
+      ${monthNavigatorHtml}
+      <div class="grid three" style="margin-bottom:14px">
+        <div class="card" style="padding:14px"><div class="card-label" style="margin-bottom:4px">Contas do mês (por fora)</div><div class="big-number" style="font-size:18px">${brl(mOutPocket)}</div><div class="card-note">Já pago: ${brl(mPaid)}</div></div>
+        <div class="card" style="padding:14px"><div class="card-label" style="margin-bottom:4px">Descontado em folha</div><div class="big-number" style="font-size:18px;color:#425b76">${brl(mPayroll)}</div><div class="card-note">Consignado</div></div>
+        <div class="card" style="padding:14px"><div class="card-label" style="margin-bottom:4px">Total no mês</div><div class="big-number red" style="font-size:18px">${brl(mOutPocket+mPayroll)}</div><div class="card-note">${monthBills.length} lançamento(s)</div></div>
+      </div>
+
+      <div class="section-head" style="margin-top:4px">
+        <h3>Contas e Parcelas · ${getMonthLabel(selMonth)}</h3>
+        <button type="button" class="primary" id="btnAddBill">+ Nova conta</button>
+      </div>
+      <div class="panel">
+        ${monthBills.length===0?`<div class="empty"><div class="empty-icon">📅</div><h3>Nenhuma conta cadastrada em ${getMonthLabel(selMonth)}</h3><p>Toque em <strong>+ Nova conta</strong> para cadastrar suas contas fixas, empréstimos ou financiamentos parcelados.</p></div>`:`
+        <div class="table-list">
+          ${monthBills.map(b=>{
+            const isPayroll=b.source==='payroll';
+            const isPaid=b.status==='paid';
+            const isLate=b.status==='late' && !isPaid;
+            const badgeHtml=isPayroll
+              ?`<span class="status-pill payroll">Descontado Folha</span>`
+              :isPaid
+                ?`<span class="status-pill paid">✓ Pago${b.paidFromName?` (${esc(b.paidFromName)})`:''}</span>`
+                :isLate
+                  ?`<span class="status-pill late">● Atrasado</span>`
+                  :b.isProjected
+                    ?`<span class="status-pill pending">Previsto</span>`
+                    :`<span class="status-pill pending">Pendente</span>`;
+            const instText=num(b.installmentTotal)>1?` · Parcela ${b.installmentCur}/${b.installmentTotal}`:'';
+            return`<div class="list-row">
+              <div>
+                <strong>${esc(b.title)}</strong>
+                <small>Venc.: ${b.displayDate?b.displayDate.split('-').reverse().join('/'):'—'} · ${esc(b.category)}${instText}</small>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+                ${badgeHtml}
+                <div class="row-right ${isPaid?'green':isLate?'red':''}">${brl(b.amount)}</div>
+                ${(!isPayroll && !b.isProjected)?`<button type="button" class="pay-btn" data-toggle-bill="${b.id}">${isPaid?'Estornar':'Pagar'}</button>`:''}
+                ${!b.isProjected?`<button type="button" class="btn-remove-exp" data-del-bill="${b.id}" title="Excluir conta">×</button>`:''}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>`}
+      </div>
+    `;
+  }else if(sub==='extract'){
+    const personalRecs=[...state.records].filter(r=>r.scope==='Pessoal' && String(r.date||'').startsWith(selMonth)).reverse();
+    const monthBillsExtract=getBillsForMonth(selMonth);
+    const totalInMonth=personalRecs.filter(r=>r.type==='Receita').reduce((a,r)=>a+num(r.amount),0);
+    const totalOutMonth=personalRecs.filter(r=>r.type==='Despesa').reduce((a,r)=>a+num(r.amount),0);
+    subBody=`
+      ${monthNavigatorHtml}
+
+      <div class="section-head" style="margin-top:4px">
+        <h3>Extrato de Contas Cadastradas · ${getMonthLabel(selMonth)}</h3>
+        <button type="button" class="secondary" id="btnAddBill">+ Nova conta</button>
+      </div>
+      <div class="panel" style="margin-bottom:16px">
+        ${monthBillsExtract.length===0?`<p class="help" style="margin:0">Nenhuma conta cadastrada ou parcela prevista para ${getMonthLabel(selMonth)}.</p>`:`
+        <div class="table-list">
+          ${monthBillsExtract.map(b=>{
+            const isPayroll=b.source==='payroll';
+            const isPaid=b.status==='paid';
+            const isLate=b.status==='late' && !isPaid;
+            const statusTxt=isPayroll?'Descontado Folha':isPaid?'Pago':isLate?'Atrasado':b.isProjected?'Previsto':'Pendente';
+            const instText=num(b.installmentTotal)>1?` (${b.installmentCur}/${b.installmentTotal})`:'';
+            return`<div class="list-row">
+              <div>
+                <strong>${esc(b.title)}${instText}</strong>
+                <small>Dia ${b.displayDate?b.displayDate.split('-')[2]:'—'} · ${esc(b.category)} · ${statusTxt}</small>
+              </div>
+              <div class="row-right ${isPaid?'green':isLate?'red':''}">${brl(b.amount)}</div>
+            </div>`;
+          }).join('')}
+        </div>`}
+      </div>
+
+      <div class="section-head">
+        <h3>Movimentações Realizadas · ${getMonthLabel(selMonth)}</h3>
+        <button type="button" class="primary" id="btnNewPersonalTx">+ Novo lançamento</button>
+      </div>
+      <div class="grid two" style="margin-bottom:12px">
+        <div class="card" style="padding:13px"><div class="card-label" style="margin-bottom:4px">Entradas no mês</div><div class="big-number green" style="font-size:17px">+${brl(totalInMonth)}</div></div>
+        <div class="card" style="padding:13px"><div class="card-label" style="margin-bottom:4px">Saídas pagas no mês</div><div class="big-number red" style="font-size:17px">-${brl(totalOutMonth)}</div></div>
+      </div>
+      <div class="panel">
+        ${personalRecs.length===0?`<p class="help" style="margin:0">Nenhuma movimentação realizada em ${getMonthLabel(selMonth)}. Pagamentos de contas, receitas e compras no cartão aparecem aqui.</p>`:`
+        <div class="table-list">
+          ${personalRecs.map(r=>{
+            const isExp=r.type==='Despesa';
+            return`<div class="list-row">
+              <div>
+                <strong>${esc(r.description)}</strong>
+                <small>${esc(r.paymentMethod||'Conta')} · ${r.date?r.date.split('-').reverse().join('/'):''}</small>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="row-right ${isExp?'red':'green'}">${isExp?'-':'+'}${brl(r.amount)}</div>
+                <button type="button" class="btn-remove-exp" data-del-rec="${r.id}" title="Estornar/Excluir">×</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>`}
+      </div>
+
+      <div class="section-head">
+        <h3>Objetivos e Reserva</h3>
+        <button type="button" class="secondary" id="btnAddGoal">+ Nova meta</button>
+      </div>
+      ${goals.length===0?`<div class="panel"><p class="help" style="margin:0">Nenhuma meta financeira criada. Toque em <strong>+ Nova meta</strong> para acompanhar sua reserva de emergência ou objetivos.</p></div>`:`
+      <div class="grid two">
+        ${goals.map(g=>{
+          const pct=Math.min(100,Math.round((num(g.saved)/Math.max(1,num(g.target)))*100));
+          return`<div class="goal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font:700 14px Manrope">${esc(g.title)}</strong>
+              <span class="badge live">${pct}%</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px">Guardado: <strong class="green">${brl(g.saved)}</strong> de ${brl(g.target)} · Alvo: ${esc(g.deadline||'—')}</div>
+            <div class="metric-progress"><div style="width:${pct}%"></div></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:12px">
+              <button type="button" class="pay-btn" data-deposit-goal="${esc(g.id)}">+ Depositar na meta</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`}
+    `;
+  }
+
+  content.innerHTML=`
+    <div class="heading" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div><h2>Finanças pessoal</h2><p>Controle completo de contas bancárias, cartões de crédito, faturas, vencimentos e metas.</p></div>
+      <button type="button" class="primary" id="btnQuickCardBuyTop" style="padding:10px 14px;font-size:12px">💳 Compra no Cartão</button>
+    </div>
+    <div class="subtabs">
+      <button type="button" class="${sub==='overview'?'active':''}" data-psub="overview">📊 Visão & Quitação</button>
+      <button type="button" class="${sub==='accounts'?'active':''}" data-psub="accounts">🏦 Contas & Cartões</button>
+      <button type="button" class="${sub==='bills'?'active':''}" data-psub="bills">📅 Contas a Pagar</button>
+      <button type="button" class="${sub==='extract'?'active':''}" data-psub="extract">🧾 Extrato & Metas</button>
+    </div>
+    ${subBody}
+  `;
+
+  if($('btnPrevMonth')){
+    $('btnPrevMonth').onclick=()=>{
+      state.personalSelectedMonth=shiftMonthKey(selMonth,-1);
+      save();
+      renderPersonal();
+    };
+  }
+  if($('btnNextMonth')){
+    $('btnNextMonth').onclick=()=>{
+      state.personalSelectedMonth=shiftMonthKey(selMonth,1);
+      save();
+      renderPersonal();
+    };
+  }
+  if($('btnQuickCardBuyTop')){
+    $('btnQuickCardBuyTop').onclick=()=>{
+      const firstCard=(state.personalPlan.cards||[])[0];
+      if(firstCard)openCardPurchaseModal(firstCard.id);
+      else openCreateCardModal();
+    };
+  }
+  content.querySelectorAll('[data-psub]').forEach(btn=>{
+    btn.onclick=()=>{
+      state.personalSubTab=btn.dataset.psub;
+      save();
+      renderPersonal();
+    };
+  });
+  if($('btnReceiveClt'))$('btnReceiveClt').onclick=openReceiveCltModal;
+  if($('btnEditClt'))$('btnEditClt').onclick=openCltConfigModal;
+  if($('btnCreateAccount'))$('btnCreateAccount').onclick=openCreateAccountModal;
+  if($('btnCreateAccountEmpty'))$('btnCreateAccountEmpty').onclick=openCreateAccountModal;
+  if($('btnCreateCard'))$('btnCreateCard').onclick=openCreateCardModal;
+  if($('btnCreateCardEmpty'))$('btnCreateCardEmpty').onclick=openCreateCardModal;
+  if($('btnAddBill'))$('btnAddBill').onclick=openAddBillModal;
+  if($('btnTransferDriver'))$('btnTransferDriver').onclick=openDriverTransferModal;
+  if($('btnAddGoal'))$('btnAddGoal').onclick=openAddGoalModal;
+  if($('btnNewPersonalTx'))$('btnNewPersonalTx').onclick=openPersonalTxModal;
+
+  content.querySelectorAll('[data-edit-acc]').forEach(btn=>{
+    btn.onclick=()=>openEditAccountModal(btn.dataset.editAcc);
+  });
+  content.querySelectorAll('[data-del-acc]').forEach(btn=>{
+    btn.onclick=()=>openDeleteAccountModal(btn.dataset.delAcc);
+  });
+  content.querySelectorAll('[data-edit-card]').forEach(btn=>{
+    btn.onclick=()=>openEditCardModal(btn.dataset.editCard);
+  });
+  content.querySelectorAll('[data-del-card]').forEach(btn=>{
+    btn.onclick=()=>openDeleteCardModal(btn.dataset.delCard);
+  });
+  content.querySelectorAll('[data-card-buy]').forEach(btn=>{
+    btn.onclick=()=>openCardPurchaseModal(btn.dataset.cardBuy);
+  });
+  content.querySelectorAll('[data-card-pay]').forEach(btn=>{
+    btn.onclick=()=>openPayCardInvoiceModal(btn.dataset.cardPay);
+  });
+  content.querySelectorAll('[data-toggle-bill]').forEach(btn=>{
+    btn.onclick=()=>{
+      const b=(state.personalPlan.bills||[]).find(x=>String(x.id)===String(btn.dataset.toggleBill));
+      if(!b)return;
+      if(b.status==='paid'){
+        if(b.paidFromAccountId){
+          const acc=(state.personalPlan.accounts||[]).find(a=>a.id===b.paidFromAccountId);
+          if(acc)acc.balance=signedNum(acc.balance)+num(b.amount);
+        }
+        b.status=b.dueDate<dateKey(new Date())?'late':'pending';
+        delete b.paidFromAccountId;
+        delete b.paidFromName;
+        save();
+        renderPersonal();
+        toast('Pagamento estornado!');
+      }else{
+        openPayBillModal(b);
+      }
+    };
+  });
+  content.querySelectorAll('[data-del-bill]').forEach(btn=>{
+    btn.onclick=()=>{
+      state.personalPlan.bills=(state.personalPlan.bills||[]).filter(x=>String(x.id)!==String(btn.dataset.delBill));
+      save();
+      renderPersonal();
+      toast('Conta removida.');
+    };
+  });
+  content.querySelectorAll('[data-deposit-goal]').forEach(btn=>{
+    btn.onclick=()=>openDepositGoalModal(btn.dataset.depositGoal);
+  });
+  content.querySelectorAll('[data-del-rec]').forEach(btn=>{
+    btn.onclick=()=>{
+      const idx=state.records.findIndex(r=>String(r.id)===String(btn.dataset.delRec));
+      if(idx>=0){
+        const rec=state.records[idx];
+        if(rec.accountId){
+          const acc=(state.personalPlan.accounts||[]).find(a=>a.id===rec.accountId);
+          if(acc)acc.balance=signedNum(acc.balance)+(rec.type==='Despesa'?num(rec.amount):-num(rec.amount));
+        }
+        state.records.splice(idx,1);
+        save();
+        renderPersonal();
+        toast('Lançamento estornado!');
+      }
+    };
+  });
+}
+
+function openReceiveCltModal(){
+  const proj=buildPayoffProjection();
+  const accounts=state.personalPlan.accounts||[];
+  if(accounts.length===0){
+    toast('Crie uma conta bancária primeiro na aba Contas & Cartões.');
+    openCreateAccountModal();
+    return;
+  }
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Receber Renda Fixa / Salário</h2><p>Valor líquido pós-descontos em folha: <strong>${brl(proj.netCltCash)}</strong>.</p><form id="recCltForm">
+    <div class="form-grid">
+      <div class="field"><label>Valor líquido a creditar (R$)</label><input id="rcAmt" type="number" step=".01" value="${proj.netCltCash.toFixed(2)}" required></div>
+      <div class="field"><label>Creditar em qual conta?</label><select id="rcAcc">${accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="rcCancel">Cancelar</button><button class="primary">Creditar valor</button></div>
+  </form>`);
+  $('rcCancel').onclick=closeModal;
+  $('recCltForm').onsubmit=e=>{
+    e.preventDefault();
+    const amt=num($('rcAmt').value);
+    const accId=$('rcAcc').value;
+    const acc=accounts.find(a=>a.id===accId);
+    if(acc)acc.balance=signedNum(acc.balance)+amt;
+    state.records.push({
+      id:Date.now(),
+      scope:'Pessoal',
+      type:'Receita',
+      accountId:accId,
+      paymentMethod:acc?acc.name:'Conta',
+      amount:amt,
+      description:'Salário / Renda fixa líquida',
+      date:dateKey(new Date())
+    });
+    save();
+    closeModal();
+    renderPersonal();
+    toast(`Valor (${brl(amt)}) creditado em ${acc?.name||'sua conta'}!`);
+  };
+}
+
+function openCltConfigModal(){
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Configurar Renda Fixa / CLT</h2><p>Informe seu salário líquido mensal (antes dos descontos consignados em folha, se houver).</p><form id="cltCfgForm">
+    <div class="form-grid">
+      <div class="field"><label>Salário líquido mensal (R$)</label><input id="cltVal" type="number" step=".01" value="${num(state.personalPlan.cltGrossNetInss)||''}" placeholder="0,00" required></div>
+      <div class="field"><label>Dia do pagamento</label><input id="cltDay" value="${esc(state.personalPlan.cltPayDay||'5º dia útil')}"></div>
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="cltCancel">Cancelar</button><button class="primary">Salvar</button></div>
+  </form>`);
+  $('cltCancel').onclick=closeModal;
+  $('cltCfgForm').onsubmit=e=>{
+    e.preventDefault();
+    state.personalPlan.cltGrossNetInss=num($('cltVal').value);
+    state.personalPlan.cltPayDay=$('cltDay').value.trim()||'5º dia útil';
+    save();
+    closeModal();
+    renderPersonal();
+    toast('Renda fixa atualizada!');
+  };
+}
+
+function openCreateAccountModal(){
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Criar Conta Bancária / Carteira</h2><p>Escolha a logo oficial do banco ou carteira digital para identificar sua conta.</p><form id="newAccForm">
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px" id="bankLogoGrid">
+      ${BANK_PRESETS.map((b,i)=>`
+        <button type="button" data-pick-bank="${b.id}" style="border:2px solid ${i===0?'#315d49':'#e6e8e4'};background:${i===0?'#edf3ee':'#fff'};border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:5px">
+          <div style="width:30px;height:30px;border-radius:9px;background:${b.bg};color:${b.fg};display:grid;place-items:center">${b.svg}</div>
+          <span style="font-size:9.5px;font-weight:700;color:#202522;text-align:center;line-height:1.15">${b.name.split(' ')[0]}</span>
+        </button>
+      `).join('')}
+    </div>
+    <input type="hidden" id="naBankId" value="nubank">
+    <div class="form-grid">
+      <div class="field"><label>Nome da conta</label><input id="naName" required value="Nubank" placeholder="Ex.: Nubank, Caixa, Uber Conta"></div>
+      <div class="field"><label>Instituição / Banco</label><input id="naBank" value="Nubank" placeholder="Ex.: Nubank"></div>
+      <div class="field"><label>Tipo de conta</label><select id="naType"><option value="Corrente">Conta Corrente</option><option value="Poupança">Poupança / Caixinha</option><option value="Carteira">Carteira / Digital</option></select></div>
+      <div class="field"><label>Saldo inicial atual (R$)</label><input id="naBal" type="number" step=".01" value="0.00"></div>
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="naCancel">Cancelar</button><button class="primary">Criar conta</button></div>
+  </form>`);
+  modalRoot.querySelectorAll('[data-pick-bank]').forEach(btn=>{
+    btn.onclick=()=>{
+      const preset=BANK_PRESETS.find(b=>b.id===btn.dataset.pickBank);
+      if(!preset)return;
+      $('naBankId').value=preset.id;
+      $('naName').value=preset.name;
+      $('naBank').value=preset.name;
+      modalRoot.querySelectorAll('[data-pick-bank]').forEach(x=>{
+        const sel=x.dataset.pickBank===preset.id;
+        x.style.borderColor=sel?'#315d49':'#e6e8e4';
+        x.style.background=sel?'#edf3ee':'#fff';
+      });
+    };
+  });
+  $('naCancel').onclick=closeModal;
+  $('newAccForm').onsubmit=e=>{
+    e.preventDefault();
+    const bId=$('naBankId').value;
+    const preset=BANK_PRESETS.find(b=>b.id===bId);
+    state.personalPlan.accounts.push({
+      id:'acc_'+Date.now(),
+      bankId:bId,
+      name:$('naName').value.trim(),
+      bank:$('naBank').value.trim()||(preset?.name||'Banco'),
+      type:$('naType').value,
+      balance:signedNum($('naBal').value),
+      color:preset?preset.bg:'#315d49'
+    });
+    save();
+    closeModal();
+    renderPersonal();
+    toast('Conta criada com sucesso!');
+  };
+}
+
+function openEditAccountModal(accId){
+  const acc=(state.personalPlan.accounts||[]).find(a=>a.id===accId);
+  if(!acc)return;
+  const curPreset=getBankPreset(acc.bankId||acc.bank||acc.name);
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Editar conta · ${esc(acc.name)}</h2><p>Escolha a logo oficial do banco, altere o nome ou ajuste o saldo atual.</p><form id="editAccForm">
+    <div class="form-grid">
+      <div class="field full">
+        <label>Instituição / Logo Oficial</label>
+        <select id="eaBankPreset">
+          ${BANK_PRESETS.map(b=>`<option value="${b.id}" ${b.id===curPreset.id?'selected':''}>${b.name}</option>`).join('')}
+          <option value="custom" ${curPreset.id==='custom'?'selected':''}>Outro Banco / Personalizado</option>
+        </select>
+      </div>
+      <div class="field"><label>Nome da conta</label><input id="eaName" required value="${esc(acc.name)}"></div>
+      <div class="field"><label>Tipo de conta</label><select id="eaType">
+        <option value="Corrente" ${acc.type==='Corrente'?'selected':''}>Conta Corrente</option>
+        <option value="Poupança" ${acc.type==='Poupança'?'selected':''}>Poupança / Caixinha</option>
+        <option value="Carteira" ${acc.type==='Carteira'?'selected':''}>Carteira Física</option>
+      </select></div>
+      <div class="field full"><label>Saldo atual (R$)</label><input id="eaBal" type="number" step=".01" value="${signedNum(acc.balance).toFixed(2)}"></div>
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="eaCancel">Cancelar</button><button class="primary">Salvar alterações</button></div>
+  </form>`);
+  $('eaCancel').onclick=closeModal;
+  $('editAccForm').onsubmit=e=>{
+    e.preventDefault();
+    const bId=$('eaBankPreset').value;
+    const preset=BANK_PRESETS.find(b=>b.id===bId);
+    acc.bankId=bId;
+    acc.bank=preset?preset.name:(acc.bank||'Banco');
+    acc.color=preset?preset.bg:(acc.color||'#315d49');
+    acc.name=$('eaName').value.trim()||acc.name;
+    acc.type=$('eaType').value;
+    acc.balance=signedNum($('eaBal').value);
+    save();
+    closeModal();
+    renderPersonal();
+    toast('Conta atualizada!');
+  };
+}
+
+function openDeleteAccountModal(accId){
+  const accounts=state.personalPlan.accounts||[];
+  const acc=accounts.find(a=>a.id===accId);
+  if(!acc)return;
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Excluir conta?</h2><p>Tem certeza que deseja excluir <strong>${esc(acc.name)}</strong> (${brl(acc.balance)})?</p>
+    <div class="form-actions"><button type="button" class="secondary" id="daCancel">Cancelar</button><button type="button" class="danger" id="daConfirm">Sim, excluir conta</button></div>`);
+  $('daCancel').onclick=closeModal;
+  $('daConfirm').onclick=()=>{
+    state.personalPlan.accounts=accounts.filter(a=>a.id!==accId);
+    save();
+    closeModal();
+    renderPersonal();
+    toast('Conta excluída.');
+  };
+}
+
+function openCreateCardModal(){
+  const accounts=state.personalPlan.accounts||[];
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Novo Cartão de Crédito</h2><p>Escolha a logo do banco emissor, limite e datas de fechamento/vencimento.</p><form id="newCardForm">
+    <div class="form-grid">
+      <div class="field full">
+        <label>Banco / Emissor (Logo Oficial)</label>
+        <select id="ncBankPreset">
+          ${BANK_PRESETS.map(b=>`<option value="${b.id}">${b.name}</option>`).join('')}
+          <option value="custom">Outro Cartão</option>
+        </select>
+      </div>
+      <div class="field"><label>Nome do cartão</label><input id="ncName" required placeholder="Ex.: Nubank, Inter, Santander"></div>
+      <div class="field"><label>Limite total (R$)</label><input id="ncLimit" type="number" min="1" step=".01" required placeholder="1500,00"></div>
+      <div class="field"><label>Dia do fechamento</label><input id="ncClose" type="number" min="1" max="31" value="28"></div>
+      <div class="field"><label>Dia do vencimento</label><input id="ncDue" type="number" min="1" max="31" value="5"></div>
+      ${accounts.length>0?`<div class="field full"><label>Conta padrão para pagar fatura</label><select id="ncAcc">${accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></div>`:''}
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="ncCancel">Cancelar</button><button class="primary">Salvar cartão</button></div>
+  </form>`);
+  $('ncBankPreset').onchange=()=>{
+    const preset=BANK_PRESETS.find(b=>b.id===$('ncBankPreset').value);
+    if(preset && !$('ncName').value.trim())$('ncName').value=preset.name;
+  };
+  $('ncCancel').onclick=closeModal;
+  $('newCardForm').onsubmit=e=>{
+    e.preventDefault();
+    const bId=$('ncBankPreset').value;
+    state.personalPlan.cards.push({
+      id:'cc_'+Date.now(),
+      bankId:bId,
+      name:$('ncName').value.trim(),
+      limit:num($('ncLimit').value),
+      closingDay:num($('ncClose').value)||28,
+      dueDay:num($('ncDue').value)||5,
+      color:bId==='nubank'?'nubank':'other',
+      defaultAccountId:$('ncAcc')?.value||''
+    });
+    save();
+    closeModal();
+    renderPersonal();
+    toast('Cartão de crédito criado!');
+  };
+}
+
+function openEditCardModal(cardId){
+  const card=(state.personalPlan.cards||[]).find(c=>c.id===cardId);
+  if(!card)return;
+  const accounts=state.personalPlan.accounts||[];
+  const curPreset=getBankPreset(card.bankId||card.name);
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Editar cartão · ${esc(card.name)}</h2><p>Altere a logo do banco, nome, limite total ou datas.</p><form id="editCardForm">
+    <div class="form-grid">
+      <div class="field full">
+        <label>Banco / Emissor (Logo Oficial)</label>
+        <select id="ecBankPreset">
+          ${BANK_PRESETS.map(b=>`<option value="${b.id}" ${b.id===curPreset.id?'selected':''}>${b.name}</option>`).join('')}
+          <option value="custom" ${curPreset.id==='custom'?'selected':''}>Outro Cartão</option>
+        </select>
+      </div>
+      <div class="field"><label>Nome do cartão</label><input id="ecName" required value="${esc(card.name)}"></div>
+      <div class="field"><label>Limite total (R$)</label><input id="ecLimit" type="number" min="1" step=".01" required value="${num(card.limit).toFixed(2)}"></div>
+      <div class="field"><label>Dia do fechamento</label><input id="ecClose" type="number" min="1" max="31" value="${num(card.closingDay)||28}"></div>
+      <div class="field"><label>Dia do vencimento</label><input id="ecDue" type="number" min="1" max="31" value="${num(card.dueDay)||5}"></div>
+      ${accounts.length>0?`<div class="field full"><label>Conta padrão para pagar fatura</label><select id="ecAcc">${accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===card.defaultAccountId?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>`:''}
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="ecCancel">Cancelar</button><button class="primary">Salvar alterações</button></div>
+  </form>`);
+  $('ecCancel').onclick=closeModal;
+  $('editCardForm').onsubmit=e=>{
+    e.preventDefault();
+    card.bankId=$('ecBankPreset').value;
+    card.name=$('ecName').value.trim()||card.name;
+    card.limit=num($('ecLimit').value)||card.limit;
+    card.closingDay=num($('ecClose').value)||28;
+    card.dueDay=num($('ecDue').value)||5;
+    if($('ecAcc'))card.defaultAccountId=$('ecAcc').value;
+    save();
+    closeModal();
+    renderPersonal();
+    toast('Cartão atualizado!');
+  };
+}
+
+function openDeleteCardModal(cardId){
+  const cards=state.personalPlan.cards||[];
+  const card=cards.find(c=>c.id===cardId);
+  if(!card)return;
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Excluir cartão?</h2><p>Tem certeza que deseja excluir o cartão <strong>${esc(card.name)}</strong>?</p>
+    <div class="form-actions"><button type="button" class="secondary" id="dcCancel">Cancelar</button><button type="button" class="danger" id="dcConfirm">Sim, excluir cartão</button></div>`);
+  $('dcCancel').onclick=closeModal;
+  $('dcConfirm').onclick=()=>{
+    state.personalPlan.cards=cards.filter(c=>c.id!==cardId);
+    save();
+    closeModal();
+    renderPersonal();
+    toast('Cartão excluído.');
+  };
+}
+
+function openCardPurchaseModal(defaultCardId){
+  const cards=state.personalPlan.cards||[];
+  if(cards.length===0){
+    toast('Cadastre um cartão de crédito primeiro.');
+    openCreateCardModal();
+    return;
+  }
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Compra no Cartão de Crédito</h2><p>Escolha se a compra é à vista (1x) ou parcelada. O valor total é comprometido no limite e as parcelas futuras são agendadas.</p><form id="ccBuyForm">
+    <div class="form-grid">
+      <div class="field full"><label>Cartão de Crédito</label><select id="cbCard">${cards.map(c=>`<option value="${esc(c.id)}" ${c.id===defaultCardId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Valor total da compra (R$)</label><input id="cbAmt" type="number" min=".01" step=".01" required placeholder="0,00"></div>
+      <div class="field"><label>Condição</label><select id="cbMode"><option value="avista">Crédito à vista (1x)</option><option value="parcelado">Parcelado</option></select></div>
+      <div class="field" id="cbInstWrap" style="display:none"><label>Nº de parcelas</label><select id="cbInst">${Array.from({length:23},(_,i)=>`<option value="${i+2}">${i+2}x</option>`).join('')}</select></div>
+      <div class="field"><label>Data da compra</label><input id="cbDate" type="date" value="${dateKey(new Date())}"></div>
+      <div class="field full"><label>Descrição da compra</label><input id="cbDesc" required placeholder="Ex.: Mercado, Peça do carro, Farmácia"></div>
+    </div>
+    <div id="cbInstallmentPreview" class="help" style="margin-top:8px;font-weight:700;color:#315d49"></div>
+    <div class="form-actions"><button type="button" class="secondary" id="cbCancel">Cancelar</button><button class="primary">Lançar no cartão</button></div>
+  </form>`);
+  const updatePreview=()=>{
+    const isParc=$('cbMode').value==='parcelado';
+    $('cbInstWrap').style.display=isParc?'flex':'none';
+    const tot=num($('cbAmt').value);
+    const n=isParc?Math.max(2,num($('cbInst').value)):1;
+    $('cbInstallmentPreview').textContent=tot>0?(isParc?`Serão ${n} parcelas de ${brl(tot/n)} (1ª entra na fatura atual e ${n-1} nos próximos meses)`:`1x de ${brl(tot)} na fatura atual`):'';
+  };
+  $('cbMode').onchange=updatePreview;
+  $('cbAmt').oninput=updatePreview;
+  $('cbInst').onchange=updatePreview;
+  $('cbCancel').onclick=closeModal;
+  $('ccBuyForm').onsubmit=e=>{
+    e.preventDefault();
+    const card=cards.find(c=>c.id===$('cbCard').value)||cards[0];
+    const tot=num($('cbAmt').value);
+    const isParc=$('cbMode').value==='parcelado';
+    const n=isParc?Math.max(2,num($('cbInst').value)):1;
+    const perInst=Number((tot/n).toFixed(2));
+    const buyDate=$('cbDate').value||dateKey(new Date());
+    const desc=$('cbDesc').value.trim();
+
+    state.records.push({
+      id:Date.now(),
+      scope:'Pessoal',
+      type:'Despesa',
+      cardId:card.id,
+      paymentMethod:`Cartão ${card.name}${isParc?` (1/${n})`:' (À vista)'}`,
+      amount:isParc?perInst:tot,
+      description:isParc?`${desc} (1/${n})`:desc,
+      date:buyDate,
+      invoicePaid:false
+    });
+
+    if(isParc && n>1){
+      const [y,m]=buyDate.split('-').map(Number);
+      const nextDt=new Date(y,(m-1)+1,Math.min(28,num(card.dueDay)||10));
+      state.personalPlan.bills.push({
+        id:'ccb_'+Date.now(),
+        cardId:card.id,
+        title:`${desc} · ${card.name}`,
+        dueDate:dateKey(nextDt),
+        amount:perInst,
+        category:'Cartão',
+        source:'out_of_pocket',
+        status:'pending',
+        installmentCur:2,
+        installmentTotal:n,
+        recurring:false
+      });
+    }
+    save();
+    closeModal();
+    renderPersonal();
+    toast(isParc?`Compra em ${n}x de ${brl(perInst)} lançada em ${card.name}!`:`Compra à vista lançada em ${card.name}!`);
+  };
+}
+
+function openPayCardInvoiceModal(cardId){
+  const card=(state.personalPlan.cards||[]).find(c=>c.id===cardId);
+  if(!card)return;
+  const inv=getCardInvoiceTotal(card.id);
+  const accounts=state.personalPlan.accounts||[];
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Pagar fatura · ${esc(card.name)}</h2><p>Fatura aberta atual: <strong>${brl(inv)}</strong>. Escolha de qual conta o pagamento será debitado.</p><form id="payInvForm">
+    <div class="form-grid">
+      <div class="field"><label>Valor a pagar (R$)</label><input id="piAmt" type="number" min=".01" step=".01" value="${inv.toFixed(2)}" required></div>
+      <div class="field"><label>Debitar de qual conta?</label><select id="piAcc">
+        ${accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===card.defaultAccountId?'selected':''}>${esc(a.name)} (${brl(a.balance)})</option>`).join('')}
+        <option value="driver_apps">Caixa Motorista (Digital/Apps)</option>
+        <option value="driver_cash">Caixa Motorista (Espécie)</option>
+      </select></div>
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="piCancel">Cancelar</button><button class="primary">Confirmar pagamento</button></div>
+  </form>`);
+  $('piCancel').onclick=closeModal;
+  $('payInvForm').onsubmit=e=>{
+    e.preventDefault();
+    const amt=num($('piAmt').value);
+    const src=$('piAcc').value;
+    let srcLabel='';
+    if(src==='driver_apps' || src==='driver_cash'){
+      const pm=src==='driver_cash'?'Espécie':'Digital/App';
+      srcLabel=`Caixa Motorista (${pm})`;
+      state.records.push({
+        id:Date.now(),
+        scope:'Motorista',
+        type:'Despesa',
+        paymentMethod:pm,
+        amount:amt,
+        description:`Pagamento fatura ${card.name}`,
+        date:dateKey(new Date())
+      });
+    }else{
+      const acc=accounts.find(a=>a.id===src);
+      if(acc){
+        acc.balance=signedNum(acc.balance)-amt;
+        srcLabel=acc.name;
+      }
+      state.records.push({
+        id:Date.now(),
+        scope:'Pessoal',
+        type:'Despesa',
+        accountId:src,
+        paymentMethod:srcLabel||'Conta',
+        amount:amt,
+        description:`Pagamento fatura ${card.name}`,
+        date:dateKey(new Date())
+      });
+    }
+    state.records.forEach(r=>{
+      if(r.scope==='Pessoal' && r.cardId===card.id && !r.invoicePaid)r.invoicePaid=true;
+    });
+    save();
+    closeModal();
+    renderPersonal();
+    toast(`Fatura ${card.name} (${brl(amt)}) paga via ${srcLabel}!`);
+  };
+}
+
+function openPayBillModal(bill){
+  const accounts=state.personalPlan.accounts||[];
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Pagar conta</h2><p><strong>${esc(bill.title)}</strong> · Valor: <strong>${brl(bill.amount)}</strong>.<br>Escolha de onde esse valor será debitado:</p><form id="payBillForm">
+    <div class="form-grid">
+      <div class="field full"><label>Debitar de qual conta / caixa?</label><select id="pbSource">
+        ${accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)} (Saldo: ${brl(a.balance)})</option>`).join('')}
+        <option value="driver_apps">Caixa Motorista — Digital / Apps</option>
+        <option value="driver_cash">Caixa Motorista — Espécie</option>
+      </select></div>
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="pbCancel">Cancelar</button><button class="primary">Confirmar pagamento</button></div>
+  </form>`);
+  $('pbCancel').onclick=closeModal;
+  $('payBillForm').onsubmit=e=>{
+    e.preventDefault();
+    const src=$('pbSource').value;
+    const amt=num(bill.amount);
+    if(src==='driver_apps' || src==='driver_cash'){
+      const pm=src==='driver_cash'?'Espécie':'Digital/App';
+      bill.status='paid';
+      bill.paidFromName=`Apps (${pm})`;
+      state.records.push({
+        id:Date.now(),
+        scope:'Motorista',
+        type:'Despesa',
+        paymentMethod:pm,
+        amount:amt,
+        description:`Pgto conta pessoal: ${bill.title}`,
+        date:dateKey(new Date())
+      });
+    }else{
+      const acc=accounts.find(a=>a.id===src);
+      if(acc){
+        acc.balance=signedNum(acc.balance)-amt;
+        bill.paidFromAccountId=acc.id;
+        bill.paidFromName=acc.name;
+      }
+      bill.status='paid';
+      state.records.push({
+        id:Date.now(),
+        scope:'Pessoal',
+        type:'Despesa',
+        accountId:src,
+        paymentMethod:bill.paidFromName||'Conta',
+        amount:amt,
+        description:`Pgto: ${bill.title}`,
+        date:dateKey(new Date())
+      });
+    }
+    save();
+    closeModal();
+    if(state.tab==='summary')renderSummary();
+    else renderPersonal();
+    toast(`Conta "${bill.title}" paga!`);
+  };
+}
+
+function openAddBillModal(){
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Nova Conta / Parcela / Empréstimo</h2><p>Cadastre uma conta fixa, empréstimo ou financiamento parcelado para acompanhar mês a mês.</p><form id="addBillForm">
+    <div class="form-grid">
+      <div class="field full"><label>Descrição</label><input id="abTitle" required placeholder="Ex.: Empréstimo Banco, Financiamento, Energia"></div>
+      <div class="field"><label>Categoria</label><select id="abCat"><option value="Moradia">Moradia & Fixas</option><option value="Cartão">Cartão de Crédito</option><option value="Empréstimo">Empréstimo</option><option value="Parcelas">Financiamento / Parcela</option></select></div>
+      <div class="field"><label>Vencimento (1ª parcela)</label><input id="abDue" type="date" value="${dateKey(new Date())}" required></div>
+      <div class="field"><label>Forma de pagamento</label><select id="abMode"><option value="single">Fixa / À vista (1x)</option><option value="parcelado">Parcelado (2x a 120x)</option></select></div>
+      <div class="field"><label>Valor da parcela (R$)</label><input id="abAmt" type="number" min=".01" step=".01" required placeholder="0,00"></div>
+      <div class="field" id="abInstCurWrap" style="display:none"><label>Parcela atual</label><input id="abInstCur" type="number" min="1" value="1"></div>
+      <div class="field" id="abInstTotWrap" style="display:none"><label>Quantidade de parcelas</label><input id="abInstTot" type="number" min="2" max="120" value="12"></div>
+      <div class="field full"><label>Origem do desconto</label><select id="abSrc"><option value="out_of_pocket">Pago por fora (Conta / Apps)</option><option value="payroll">Descontado direto na folha CLT</option></select></div>
+    </div>
+    <div id="abPreview" class="help" style="margin-top:8px;font-weight:700;color:#315d49"></div>
+    <div class="form-actions"><button type="button" class="secondary" id="abCancel">Cancelar</button><button class="primary">Salvar conta</button></div>
+  </form>`);
+  const updateAb=()=>{
+    const isParc=$('abMode').value==='parcelado';
+    $('abInstCurWrap').style.display=isParc?'flex':'none';
+    $('abInstTotWrap').style.display=isParc?'flex':'none';
+    const val=num($('abAmt').value);
+    const cur=Math.max(1,num($('abInstCur').value)||1);
+    const tot=Math.max(2,num($('abInstTot').value)||12);
+    const rem=Math.max(1,tot-cur+1);
+    $('abPreview').textContent=(isParc && val>0)?`Total restante (${rem} parcelas de ${brl(val)}): ${brl(val*rem)}`:'';
+  };
+  $('abMode').onchange=updateAb;
+  $('abAmt').oninput=updateAb;
+  $('abInstCur').oninput=updateAb;
+  $('abInstTot').oninput=updateAb;
+  $('abCancel').onclick=closeModal;
+  $('addBillForm').onsubmit=e=>{
+    e.preventDefault();
+    const isParc=$('abMode').value==='parcelado';
+    const src=$('abSrc').value;
+    const due=$('abDue').value||dateKey(new Date());
+    state.personalPlan.bills.push({
+      id:'b_'+Date.now(),
+      title:$('abTitle').value.trim(),
+      dueDate:due,
+      amount:num($('abAmt').value),
+      category:$('abCat').value,
+      source:src,
+      status:src==='payroll'?'payroll':(due<dateKey(new Date())?'late':'pending'),
+      installmentCur:isParc?Math.max(1,num($('abInstCur').value)||1):1,
+      installmentTotal:isParc?Math.max(2,num($('abInstTot').value)||12):1,
+      recurring:!isParc
+    });
+    save();
+    closeModal();
+    renderPersonal();
+    toast('Conta adicionada ao cronograma!');
+  };
+}
+
+function openDriverTransferModal(){
+  const accounts=state.personalPlan.accounts||[];
+  if(accounts.length===0){
+    toast('Crie uma conta bancária primeiro na aba Contas & Cartões.');
+    openCreateAccountModal();
+    return;
+  }
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Transferir Apps → Pessoal</h2><p>Registra uma retirada do caixa do motorista para sua conta pessoal.</p><form id="drvTrForm">
+    <div class="form-grid">
+      <div class="field"><label>Valor (R$)</label><input id="dtAmt" type="number" min=".01" step=".01" required placeholder="0,00"></div>
+      <div class="field"><label>Saiu de onde?</label><select id="dtFrom"><option value="Digital/App">Digital / Apps</option><option value="Espécie">Espécie em caixa</option></select></div>
+      <div class="field full"><label>Entrar em qual conta pessoal?</label><select id="dtTo">${accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="dtCancel">Cancelar</button><button class="primary">Confirmar transferência</button></div>
+  </form>`);
+  $('dtCancel').onclick=closeModal;
+  $('drvTrForm').onsubmit=e=>{
+    e.preventDefault();
+    const amt=num($('dtAmt').value);
+    const fromPm=$('dtFrom').value;
+    const toId=$('dtTo').value;
+    const acc=accounts.find(a=>a.id===toId);
+    if(acc)acc.balance=signedNum(acc.balance)+amt;
+    const today=dateKey(new Date());
+    state.records.push({
+      id:Date.now(),
+      scope:'Motorista',
+      type:'Despesa',
+      paymentMethod:fromPm,
+      amount:amt,
+      description:`Transferência para ${acc?.name||'Pessoal'}`,
+      date:today
+    });
+    state.records.push({
+      id:Date.now()+1,
+      scope:'Pessoal',
+      type:'Receita',
+      accountId:toId,
+      paymentMethod:acc?.name||'Conta',
+      amount:amt,
+      description:`Recebido dos Apps (${fromPm})`,
+      date:today,
+      fromDriver:true
+    });
+    save();
+    closeModal();
+    renderPersonal();
+    toast(`Transferido ${brl(amt)} para ${acc?.name||'sua conta'}!`);
+  };
+}
+
+function openPersonalTxModal(){
+  const accounts=state.personalPlan.accounts||[];
+  const cards=state.personalPlan.cards||[];
+  if(accounts.length===0 && cards.length===0){
+    toast('Crie uma conta ou cartão de crédito primeiro na aba Contas & Cartões.');
+    openCreateAccountModal();
+    return;
+  }
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Novo Lançamento Pessoal</h2><p>Registre uma entrada, despesa à vista ou parcelada (empréstimo, financiamento ou cartão).</p><form id="pTxForm">
+    <div class="form-grid">
+      <div class="field"><label>Tipo</label><select id="ptType"><option value="Despesa">Despesa</option><option value="Receita">Receita</option></select></div>
+      <div class="field"><label>Valor (R$)</label><input id="ptAmt" type="number" min=".01" step=".01" required placeholder="0,00"></div>
+      <div class="field full"><label>Conta ou Cartão de Crédito</label><select id="ptTarget">
+        ${accounts.length>0?`<optgroup label="Contas Bancárias / Carteiras">${accounts.map(a=>`<option value="acc:${esc(a.id)}">${esc(a.name)} (${brl(a.balance)})</option>`).join('')}</optgroup>`:''}
+        ${cards.length>0?`<optgroup label="Cartões de Crédito">${cards.map(c=>`<option value="cc:${esc(c.id)}">💳 ${esc(c.name)}</option>`).join('')}</optgroup>`:''}
+      </select></div>
+      <div class="field" id="ptModeWrap"><label>Condição</label><select id="ptMode"><option value="avista">À vista (1x)</option><option value="parcelado">Parcelado (2x a 60x)</option></select></div>
+      <div class="field" id="ptInstWrap" style="display:none"><label>Nº de parcelas</label><input id="ptInst" type="number" min="2" max="120" value="3"></div>
+      <div class="field"><label>Data</label><input id="ptDate" type="date" value="${dateKey(new Date())}"></div>
+      <div class="field full"><label>Descrição</label><input id="ptDesc" required placeholder="Ex.: Supermercado, Parcela financiamento, Freela"></div>
+    </div>
+    <div id="ptPrev" class="help" style="margin-top:8px;font-weight:700;color:#315d49"></div>
+    <div class="form-actions"><button type="button" class="secondary" id="ptCancel">Cancelar</button><button class="primary">Salvar lançamento</button></div>
+  </form>`);
+  const updatePt=()=>{
+    const isExp=$('ptType').value==='Despesa';
+    const isParc=isExp && $('ptMode').value==='parcelado';
+    $('ptModeWrap').style.display=isExp?'flex':'none';
+    $('ptInstWrap').style.display=isParc?'flex':'none';
+    const v=num($('ptAmt').value);
+    const n=Math.max(2,num($('ptInst').value)||2);
+    $('ptPrev').textContent=(isParc && v>0)?`${n} parcelas de ${brl(v/n)} (1ª agora e ${n-1} nos próximos meses)`:'';
+  };
+  $('ptType').onchange=updatePt;
+  $('ptMode').onchange=updatePt;
+  $('ptAmt').oninput=updatePt;
+  $('ptInst').oninput=updatePt;
+  $('ptCancel').onclick=closeModal;
+  $('pTxForm').onsubmit=e=>{
+    e.preventDefault();
+    const type=$('ptType').value;
+    const tot=num($('ptAmt').value);
+    const target=$('ptTarget').value;
+    const isParc=(type==='Despesa' && $('ptMode').value==='parcelado');
+    const n=isParc?Math.max(2,num($('ptInst').value)||2):1;
+    const perInst=Number((tot/n).toFixed(2));
+    const dt=$('ptDate').value||dateKey(new Date());
+    const desc=$('ptDesc').value.trim();
+
+    if(target.startsWith('cc:')){
+      const cid=target.slice(3);
+      const card=cards.find(c=>c.id===cid)||cards[0];
+      state.records.push({
+        id:Date.now(),
+        scope:'Pessoal',
+        type:'Despesa',
+        cardId:card.id,
+        paymentMethod:`Cartão ${card.name}${isParc?` (1/${n})`:''}`,
+        amount:isParc?perInst:tot,
+        description:isParc?`${desc} (1/${n})`:desc,
+        date:dt,
+        invoicePaid:false
+      });
+      if(isParc && n>1){
+        const [y,m]=dt.split('-').map(Number);
+        const nextDt=new Date(y,(m-1)+1,Math.min(28,num(card.dueDay)||10));
+        state.personalPlan.bills.push({
+          id:'ccb_'+Date.now(),
+          cardId:card.id,
+          title:`${desc} · ${card.name}`,
+          dueDate:dateKey(nextDt),
+          amount:perInst,
+          category:'Cartão',
+          source:'out_of_pocket',
+          status:'pending',
+          installmentCur:2,
+          installmentTotal:n,
+          recurring:false
+        });
+      }
+    }else{
+      const aid=target.slice(4);
+      const acc=accounts.find(a=>a.id===aid);
+      const firstAmt=isParc?perInst:tot;
+      if(acc)acc.balance=signedNum(acc.balance)+(type==='Despesa'?-firstAmt:firstAmt);
+      state.records.push({
+        id:Date.now(),
+        scope:'Pessoal',
+        type,
+        accountId:aid,
+        paymentMethod:acc?.name||'Conta',
+        amount:firstAmt,
+        description:isParc?`${desc} (1/${n})`:desc,
+        date:dt
+      });
+      if(isParc && n>1){
+        const [y,m,d]=dt.split('-').map(Number);
+        const nextDt=new Date(y,(m-1)+1,Math.min(28,d||10));
+        state.personalPlan.bills.push({
+          id:'pb_'+Date.now(),
+          title:desc,
+          dueDate:dateKey(nextDt),
+          amount:perInst,
+          category:'Parcelas',
+          source:'out_of_pocket',
+          status:'pending',
+          installmentCur:2,
+          installmentTotal:n,
+          recurring:false
+        });
+      }
+    }
+    save();
+    closeModal();
+    renderPersonal();
+    toast('Lançamento pessoal registrado!');
+  };
+}
+
+function openAddGoalModal(){
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Nova Meta Financeira</h2><p>Defina um objetivo de economia ou investimento.</p><form id="goalForm">
+    <div class="form-grid">
+      <div class="field full"><label>Nome do objetivo</label><input id="gTitle" required placeholder="Ex.: Reserva de Emergência, Troca de Carro"></div>
+      <div class="field"><label>Valor alvo (R$)</label><input id="gTarget" type="number" min="1" step=".01" required placeholder="5000,00"></div>
+      <div class="field"><label>Prazo estimado</label><input id="gDead" placeholder="Ex.: Dez/2027"></div>
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="gCancel">Cancelar</button><button class="primary">Criar meta</button></div>
+  </form>`);
+  $('gCancel').onclick=closeModal;
+  $('goalForm').onsubmit=e=>{
+    e.preventDefault();
+    state.personalPlan.goals.push({
+      id:'goal_'+Date.now(),
+      title:$('gTitle').value.trim(),
+      target:num($('gTarget').value),
+      saved:0,
+      deadline:$('gDead').value.trim()||'2027'
+    });
+    save();
+    closeModal();
+    renderPersonal();
+    toast('Meta criada!');
+  };
+}
+
+function openDepositGoalModal(goalId){
+  const goal=(state.personalPlan.goals||[]).find(g=>g.id===goalId);
+  if(!goal)return;
+  const accounts=state.personalPlan.accounts||[];
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Depositar na meta</h2><p><strong>${esc(goal.title)}</strong></p><form id="depGoalForm">
+    <div class="form-grid">
+      <div class="field"><label>Valor do depósito (R$)</label><input id="dgAmt" type="number" min=".01" step=".01" required placeholder="100,00"></div>
+      ${accounts.length>0?`<div class="field"><label>Debitar de qual conta?</label><select id="dgAcc">${accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></div>`:''}
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="dgCancel">Cancelar</button><button class="primary">Guardar valor</button></div>
+  </form>`);
+  $('dgCancel').onclick=closeModal;
+  $('depGoalForm').onsubmit=e=>{
+    e.preventDefault();
+    const amt=num($('dgAmt').value);
+    const acc=$('dgAcc')?accounts.find(a=>a.id===$('dgAcc').value):null;
+    if(acc)acc.balance=signedNum(acc.balance)-amt;
+    goal.saved=num(goal.saved)+amt;
+    state.records.push({
+      id:Date.now(),
+      scope:'Pessoal',
+      type:'Despesa',
+      accountId:acc?.id,
+      paymentMethod:acc?.name||'Meta',
+      amount:amt,
+      description:`Aporte meta: ${goal.title}`,
+      date:dateKey(new Date())
+    });
+    save();
+    closeModal();
+    renderPersonal();
+    toast(`Depositado ${brl(amt)} na meta!`);
+  };
+}
+
+function renderControl(){
+  const c=state.control;
+  const g=calculateControlGoals(c);
+  content.innerHTML=`
+    <div class="heading"><h2>Central de Controle</h2><p>Configure seus custos fixos, aluguel do veículo, consumo e meta mensal para o cálculo automático do seu ganho ideal.</p></div>
+    <form class="panel" id="controlForm">
+      <div class="form-section">
+        <h3>Metas e Rotina</h3>
+        <div class="form-grid">
+          <div class="field"><label>Meta de lucro líquido mensal (R$)</label><input id="cGoal" type="number" step=".01" value="${esc(c.goal)}" placeholder="3500,00"></div>
+          <div class="field"><label>Dias trabalhados / mês</label><input id="cDays" type="number" min="1" max="31" value="${esc(c.workDays||'26')}"></div>
+          <div class="field"><label>Horas por dia</label><input id="cHours" type="number" min="1" max="24" value="${esc(c.hoursDay||'10')}"></div>
+        </div>
+      </div>
+      <div class="rule"></div>
+      <div class="form-section">
+        <h3>Custos do Veículo e Combustível</h3>
+        <div class="form-grid">
+          <div class="field"><label>Tipo de veículo</label><select id="cVehType"><option value="alugado" ${c.vehicleType==='alugado'?'selected':''}>Alugado (Movida / Localiza)</option><option value="proprio" ${c.vehicleType==='proprio'?'selected':''}>Próprio / Financiado</option></select></div>
+          <div class="field"><label>Periodicidade aluguel</label><select id="cRentPeriod"><option value="semanal" ${c.rentPeriod==='semanal'?'selected':''}>Semanal</option><option value="mensal" ${c.rentPeriod==='mensal'?'selected':''}>Mensal</option></select></div>
+          <div class="field"><label>Valor aluguel (R$)</label><input id="cRent" type="number" step=".01" value="${esc(c.vehicleRent)}" placeholder="755,90"></div>
+          <div class="field"><label>Prestação / Seguro mensal (R$)</label><input id="cIns" type="number" step=".01" value="${esc(c.insurance)}" placeholder="0,00"></div>
+          <div class="field"><label>Preço combustível (R$/L)</label><input id="cFuelPrice" type="number" step=".01" value="${esc(c.fuelPrice)}" placeholder="4,19"></div>
+          <div class="field"><label>Consumo médio (km/L)</label><input id="cCons" type="number" step=".1" value="${esc(c.consumption)}" placeholder="9,5"></div>
+        </div>
+      </div>
+      <div class="panel summary-calc-panel">
+        <div class="grid three">
+          <div class="calc-highlight"><div class="card-label">Custo fixo diário</div><div class="big-number">${brl(g.dailyFixed)}</div></div>
+          <div class="calc-highlight"><div class="card-label">Custo combustível / KM</div><div class="big-number">${brl(g.costPerKm)}</div></div>
+          <div class="calc-highlight"><div class="card-label">Meta líquida / dia</div><div class="big-number">${brl(g.dailyNetTarget)}</div></div>
+        </div>
+      </div>
+      <div class="form-actions"><button class="primary">Salvar configurações</button></div>
+    </form>
+  `;
+  $('controlForm').onsubmit=e=>{
+    e.preventDefault();
+    state.control={
+      ...state.control,
+      goal:$('cGoal').value,
+      workDays:$('cDays').value||'26',
+      hoursDay:$('cHours').value||'10',
+      vehicleType:$('cVehType').value,
+      rentPeriod:$('cRentPeriod').value,
+      vehicleRent:$('cRent').value,
+      insurance:$('cIns').value,
+      fuelPrice:$('cFuelPrice').value,
+      consumption:$('cCons').value
+    };
+    save();
+    renderControl();
+    toast('Parâmetros da Central de Controle salvos!');
+  };
+}
+
+function renderProfile(){
+  const p=state.profile;
+  content.innerHTML=`
+    <div class="heading"><h2>Perfil do Motorista</h2><p>Dados do condutor, veículo e backup local das suas informações.</p></div>
+    <form class="panel" id="profileForm">
+      <div class="form-grid">
+        <div class="field"><label>Nome do motorista</label><input id="pName" value="${esc(p.name)}" placeholder="Seu nome"></div>
+        <div class="field"><label>Cidade de atuação</label><input id="pCity" value="${esc(p.city)}" placeholder="Ex.: Teresina - PI"></div>
+        <div class="field"><label>Veículo</label><input id="pVeh" value="${esc(p.vehicle)}" placeholder="Ex.: Argo / Onix / HB20"></div>
+        <div class="field"><label>Combustível principal</label><select id="pFuel"><option ${p.fuel==='Etanol'?'selected':''}>Etanol</option><option ${p.fuel==='Gasolina'?'selected':''}>Gasolina</option><option ${p.fuel==='GNV'?'selected':''}>GNV</option></select></div>
+      </div>
+      <div class="form-actions"><button class="primary">Salvar perfil</button></div>
+    </form>
+
+    <div class="section-head"><h3>Backup e restauração</h3><span>Segurança dos dados</span></div>
+    <div class="panel">
+      <p class="help" style="margin:0 0 14px">Exporte um arquivo de backup para guardar suas jornadas e lançamentos antes de trocar de aparelho ou limpar o navegador.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="secondary" id="exportBackupBtn">⬇ Exportar backup (.json)</button>
+        <button type="button" class="secondary" id="importBackupBtn">⬆ Importar backup</button>
+        <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none">
+        <button type="button" class="danger" id="resetAppBtn" style="margin-left:auto">Zerar aplicativo</button>
+      </div>
+    </div>
+  `;
+
+  $('profileForm').onsubmit=e=>{
+    e.preventDefault();
+    state.profile={
+      ...state.profile,
+      name:$('pName').value.trim(),
+      city:$('pCity').value.trim(),
+      vehicle:$('pVeh').value.trim(),
+      fuel:$('pFuel').value
+    };
+    save();
+    toast('Perfil atualizado!');
+  };
+
+  $('exportBackupBtn').onclick=()=>{
+    const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=`rota-backup-${dateKey(new Date())}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Backup exportado!');
+  };
+
+  $('importBackupBtn').onclick=()=>$('importBackupInput').click();
+  $('importBackupInput').onchange=e=>{
+    const file=e.target.files?.[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        const parsed=JSON.parse(String(ev.target?.result||''));
+        if(parsed && typeof parsed==='object'){
+          state={...defaults(),...parsed};
+          save();
+          setTab(state.tab||'summary');
+          toast('Backup restaurado com sucesso!');
+        }
+      }catch(err){
+        toast('Arquivo de backup inválido.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  $('resetAppBtn').onclick=confirmReset;
+}
+
+function confirmReset(){
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Zerar aplicativo?</h2><p>Todas as jornadas, contas, cartões e lançamentos salvos serão apagados.</p>
+    <div class="form-actions"><button type="button" class="secondary" id="rstCancel">Cancelar</button><button type="button" class="danger" id="rstConfirm">Sim, zerar tudo</button></div>`);
+  $('rstCancel').onclick=closeModal;
+  $('rstConfirm').onclick=()=>{
+    state=defaults();
+    save();
+    closeModal();
+    setTab('summary');
+    toast('Aplicativo zerado.');
+  };
+}
+
+function openStart(){
+  const lastEnd=state.sessions.length?state.sessions[state.sessions.length-1].endKm:'';
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Iniciar expediente</h2><p>Informe o hodômetro atual do veículo para começar a contar tempo e quilometragem.</p><form id="startForm">
+    <div class="form-grid"><div class="field full"><label>KM inicial do hodômetro</label><input id="stKm" type="number" step=".1" required value="${esc(lastEnd)}" placeholder="45000"></div></div>
+    <div class="form-actions"><button type="button" class="secondary" id="stCancel">Cancelar</button><button class="primary">Iniciar agora</button></div>
+  </form>`);
+  $('stCancel').onclick=closeModal;
+  $('startForm').onsubmit=e=>{
+    e.preventDefault();
+    state.activeSession={startTime:Date.now(),startKm:num($('stKm').value),expenses:[]};
+    save();
+    closeModal();
+    setTab(state.tab);
+    toast('Expediente iniciado!');
+  };
+}
+
+function openQuickCost(){
+  if(!state.activeSession){toast('Inicie um expediente primeiro.');return;}
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Registrar custo no turno</h2><p>Abastecimento, água, lavagem ou pedágio durante o expediente atual.</p><form id="qcForm">
+    <div class="form-grid">
+      <div class="field"><label>Categoria</label><select id="qcCat"><option>Combustível</option><option>Alimentação</option><option>Lavagem / Manutenção</option><option>Outros</option></select></div>
+      <div class="field"><label>Valor (R$)</label><input id="qcAmt" type="number" min=".01" step=".01" required placeholder="50,00"></div>
+      <div class="field full"><label>Saiu de onde?</label><select id="qcPay"><option value="Espécie">Espécie (dinheiro na mão)</option><option value="Digital/App">Digital / Conta App</option></select></div>
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="qcCancel">Cancelar</button><button class="primary">Lançar custo</button></div>
+  </form>`);
+  $('qcCancel').onclick=closeModal;
+  $('qcForm').onsubmit=e=>{
+    e.preventDefault();
+    state.activeSession.expenses=state.activeSession.expenses||[];
+    state.activeSession.expenses.push({
+      category:$('qcCat').value,
+      amount:num($('qcAmt').value),
+      payMethod:$('qcPay').value
+    });
+    save();
+    closeModal();
+    setTab(state.tab);
+    toast('Custo lançado no turno!');
+  };
+}
+
+function openEnd(){
+  const a=state.activeSession;
+  if(!a)return;
+  const turnExp=(a.expenses||[]).reduce((s,x)=>s+num(x.amount),0);
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Encerrar jornada</h2><p>KM inicial: <strong>${num(a.startKm)} km</strong>. Você pode informar valores negativos na plataforma (ex.: -19,99) caso não tenha coberto o passe no dia.</p><form id="endForm">
+    <div class="form-grid">
+      <div class="field full"><label>KM final do hodômetro</label><input id="enKm" type="number" step=".1" min="${num(a.startKm)}" required placeholder="${num(a.startKm)+120}"></div>
+      <div class="field"><label>99 · Valor na plataforma (R$)</label><input id="en99Plat" type="number" step=".01" placeholder="0,00"></div>
+      <div class="field"><label>99 · Recebido em Espécie (R$)</label><input id="en99Cash" type="number" min="0" step=".01" placeholder="0,00"></div>
+      <div class="field"><label>Uber · Valor na plataforma (R$)</label><input id="enUPlat" type="number" step=".01" placeholder="0,00"></div>
+      <div class="field"><label>Uber · Recebido em Espécie (R$)</label><input id="enUCash" type="number" min="0" step=".01" placeholder="0,00"></div>
+      <div class="field"><label>Combustível extra no fechamento (R$)</label><input id="enFuel" type="number" min="0" step=".01" placeholder="0,00"></div>
+      <div class="field"><label>Pago com</label><select id="enFuelPay"><option value="Espécie">Espécie</option><option value="Digital/App">Digital / App</option></select></div>
+    </div>
+    <div id="endPreview" class="panel summary-calc-panel" style="padding:12px;margin-top:12px;font-size:12px"></div>
+    <div class="form-actions"><button type="button" class="secondary" id="enCancel">Cancelar</button><button class="primary">Concluir jornada</button></div>
+  </form>`);
+  const updatePreview=()=>{
+    const rev=signedNum($('en99Plat').value)+num($('en99Cash').value)+signedNum($('enUPlat').value)+num($('enUCash').value);
+    const fuel=num($('enFuel').value);
+    const net=rev-turnExp-fuel;
+    $('endPreview').innerHTML=`Receita real (Plataforma + Espécie): <strong>${brl(rev)}</strong> · Custos: <strong>${brl(turnExp+fuel)}</strong><br>Lucro líquido do turno: <strong class="${net>=0?'green':'red'}">${brl(net)}</strong>`;
+  };
+  ['en99Plat','en99Cash','enUPlat','enUCash','enFuel'].forEach(id=>$(id).oninput=updatePreview);
+  updatePreview();
+  $('enCancel').onclick=closeModal;
+  $('endForm').onsubmit=e=>{
+    e.preventDefault();
+    const expenses=[...(a.expenses||[])];
+    const extraFuel=num($('enFuel').value);
+    if(extraFuel>0)expenses.push({category:'Combustível',amount:extraFuel,payMethod:$('enFuelPay').value});
+    state.sessions.push({
+      startTime:a.startTime,
+      endTime:Date.now(),
+      startKm:num(a.startKm),
+      endKm:Math.max(num(a.startKm),num($('enKm').value)),
+      rev99Platform:signedNum($('en99Plat').value),
+      rev99Cash:num($('en99Cash').value),
+      revUberPlatform:signedNum($('enUPlat').value),
+      revUberCash:num($('enUCash').value),
+      expenses
+    });
+    state.activeSession=null;
+    save();
+    closeModal();
+    setTab('summary');
+    toast('Jornada encerrada e salva!');
+  };
+}
+
+function openSessionDetail(idx){
+  const s=state.sessions[idx];
+  if(!s)return;
+  const km=Math.max(0,num(s.endKm)-num(s.startKm));
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Detalhes da jornada</h2><p>${new Date(s.endTime||s.startTime).toLocaleString('pt-BR')} · <strong>${km.toFixed(1)} km</strong></p>
+    <div class="table-list">
+      <div class="list-row"><span>99 (Plataforma / Espécie)</span><strong>${brl(s.rev99Platform)} / ${brl(s.rev99Cash)}</strong></div>
+      <div class="list-row"><span>Uber (Plataforma / Espécie)</span><strong>${brl(s.revUberPlatform)} / ${brl(s.revUberCash)}</strong></div>
+      <div class="list-row"><span>Custos totais</span><strong class="red">-${brl(sessionExpensesTotal(s))}</strong></div>
+      <div class="list-row"><span>Lucro líquido</span><strong class="${sessionNet(s)>=0?'green':'red'}">${brl(sessionNet(s))}</strong></div>
+    </div>
+    <div class="form-actions"><button type="button" class="danger" id="delSessBtn">Excluir jornada</button><button type="button" class="primary" id="okSessBtn">Fechar</button></div>`);
+  $('okSessBtn').onclick=closeModal;
+  $('delSessBtn').onclick=()=>{
+    state.sessions.splice(idx,1);
+    save();
+    closeModal();
+    setTab(state.tab);
+    toast('Jornada excluída.');
+  };
+}
+
+function openTransaction(){
+  const cards=state.personalPlan.cards||[];
+  const accounts=state.personalPlan.accounts||[];
+  openModal(`<button class="close-x" style="float:right">×</button><h2>Novo lançamento rápido</h2><p>Registre uma receita ou despesa da operação do motorista ou da sua vida pessoal (inclusive no cartão de crédito).</p><form id="txForm">
+    <div class="form-grid">
+      <div class="field"><label>Origem</label><select id="txScope"><option value="Motorista">Motorista (Apps)</option><option value="Pessoal">Pessoal</option></select></div>
+      <div class="field"><label>Tipo</label><select id="txType"><option value="Despesa">Despesa</option><option value="Receita">Receita</option></select></div>
+      <div class="field"><label>Valor (R$)</label><input id="txAmt" type="number" min=".01" step=".01" required placeholder="0,00"></div>
+      <div class="field"><label>Forma de pagamento / Cartão</label><select id="txPay">
+        <option value="Espécie">Espécie (Dinheiro)</option>
+        <option value="Digital/App">Digital / Conta App</option>
+        ${accounts.map(a=>`<option value="acc:${esc(a.id)}">Conta: ${esc(a.name)}</option>`).join('')}
+        ${cards.map(c=>`<option value="cc:${esc(c.id)}">💳 Cartão: ${esc(c.name)}</option>`).join('')}
+      </select></div>
+      <div class="field" id="txCardModeWrap" style="display:none"><label>Condição</label><select id="txCardMode"><option value="avista">À vista (1x)</option><option value="parcelado">Parcelado (2x a 24x)</option></select></div>
+      <div class="field" id="txCardInstWrap" style="display:none"><label>Parcelas</label><input id="txCardInst" type="number" min="2" max="60" value="2"></div>
+      <div class="field full"><label>Descrição</label><input id="txDesc" required placeholder="Ex.: Abastecimento, Compra no cartão, Bônus"></div>
+    </div>
+    <div id="txPreview" class="help" style="margin-top:8px;font-weight:700;color:#315d49"></div>
+    <div class="form-actions"><button type="button" class="secondary" id="txCancel">Cancelar</button><button class="primary">Salvar</button></div>
+  </form>`);
+  const updateTx=()=>{
+    const pay=$('txPay').value;
+    const isCard=pay.startsWith('cc:');
+    const isPersonalExp=($('txScope').value==='Pessoal' && $('txType').value==='Despesa');
+    const showCond=isCard || isPersonalExp;
+    $('txCardModeWrap').style.display=showCond?'flex':'none';
+    const isParc=showCond && $('txCardMode').value==='parcelado';
+    $('txCardInstWrap').style.display=isParc?'flex':'none';
+    const v=num($('txAmt').value);
+    const n=Math.max(2,num($('txCardInst').value)||2);
+    $('txPreview').textContent=(isParc && v>0)?`${n}x de ${brl(v/n)} (1ª agora e ${n-1} nos próximos meses)`:'';
+  };
+  $('txPay').onchange=updateTx;
+  $('txScope').onchange=updateTx;
+  $('txType').onchange=updateTx;
+  $('txCardMode').onchange=updateTx;
+  $('txAmt').oninput=updateTx;
+  $('txCardInst').oninput=updateTx;
+  $('txCancel').onclick=closeModal;
+  $('txForm').onsubmit=e=>{
+    e.preventDefault();
+    const pay=$('txPay').value;
+    const tot=num($('txAmt').value);
+    const desc=$('txDesc').value.trim();
+    const today=dateKey(new Date());
+
+    if(pay.startsWith('cc:')){
+      const cid=pay.slice(3);
+      const card=cards.find(c=>c.id===cid)||cards[0];
+      const isParc=$('txCardMode').value==='parcelado';
+      const n=isParc?Math.max(2,num($('txCardInst').value)||2):1;
+      const perInst=Number((tot/n).toFixed(2));
+      state.records.push({
+        id:Date.now(),
+        scope:'Pessoal',
+        type:'Despesa',
+        cardId:card.id,
+        paymentMethod:`Cartão ${card.name}${isParc?` (1/${n})`:''}`,
+        amount:isParc?perInst:tot,
+        description:isParc?`${desc} (1/${n})`:desc,
+        date:today,
+        invoicePaid:false
+      });
+      if(isParc && n>1){
+        const [y,m]=today.split('-').map(Number);
+        const nextDt=new Date(y,(m-1)+1,Math.min(28,num(card.dueDay)||10));
+        state.personalPlan.bills.push({
+          id:'ccb_'+Date.now(),
+          cardId:card.id,
+          title:`${desc} · ${card.name}`,
+          dueDate:dateKey(nextDt),
+          amount:perInst,
+          category:'Cartão',
+          source:'out_of_pocket',
+          status:'pending',
+          installmentCur:2,
+          installmentTotal:n,
+          recurring:false
+        });
+      }
+      save();
+      closeModal();
+      setTab(state.tab);
+      toast(`Lançado no cartão ${card.name}!`);
+      return;
+    }
+
+    const scope=$('txScope').value;
+    const type=$('txType').value;
+    const isParc=(scope==='Pessoal' && type==='Despesa' && $('txCardMode').value==='parcelado');
+    const n=isParc?Math.max(2,num($('txCardInst').value)||2):1;
+    const firstAmt=isParc?Number((tot/n).toFixed(2)):tot;
+
+    let accId=null;
+    let pmLabel=pay;
+    if(pay.startsWith('acc:')){
+      accId=pay.slice(4);
+      const acc=accounts.find(a=>a.id===accId);
+      if(acc){
+        acc.balance=signedNum(acc.balance)+(type==='Despesa'?-firstAmt:firstAmt);
+        pmLabel=acc.name;
+      }
+    }
+
+    state.records.push({
+      id:Date.now(),
+      scope,
+      type,
+      accountId:accId,
+      paymentMethod:pmLabel,
+      amount:firstAmt,
+      description:isParc?`${desc} (1/${n})`:desc,
+      date:today
+    });
+
+    if(isParc && n>1){
+      const [y,m,d]=today.split('-').map(Number);
+      const nextDt=new Date(y,(m-1)+1,Math.min(28,d||10));
+      state.personalPlan.bills.push({
+        id:'pb_'+Date.now(),
+        title:desc,
+        dueDate:dateKey(nextDt),
+        amount:firstAmt,
+        category:'Parcelas',
+        source:'out_of_pocket',
+        status:'pending',
+        installmentCur:2,
+        installmentTotal:n,
+        recurring:false
+      });
+    }
+
+    save();
+    closeModal();
+    setTab(state.tab);
+    toast('Lançamento salvo!');
+  };
+}
+
+$('today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+$('storageStatus').textContent=HAS_LS?'● Dados salvos localmente':'● Modo sessão';
+$('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(b)setTab(b.dataset.tab);
+});
+$('fab').onclick=openTransaction;
+content.addEventListener('click',e=>{
+  const sessionRow=e.target.closest('[data-session-idx]');
+  if(sessionRow){openSessionDetail(Number(sessionRow.dataset.sessionIdx));return}
+  const btn=e.target.closest('[data-action]');
+  if(!btn)return;
+  const act=btn.dataset.action;
+  if(act==='pilot')setTab('pilot');
+  if(act==='go-bills'){state.personalSubTab='bills';setTab('personal');}
+  if(act==='start')openStart();
+  if(act==='end')openEnd();
+  if(act==='quick-cost')openQuickCost();
+});
+
+setTab(state.tab||'summary');
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  const swCode=`
+    const CACHE='rota-v1';
+    self.addEventListener('install',e=>{
+      e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./'])));
+      self.skipWaiting();
+    });
+    self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+    self.addEventListener('fetch',e=>{
+      if(e.request.method!=='GET')return;
+      e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));
+    });
+  `;
+  const swBlob=new Blob([swCode],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+}
+</script>
+</body>
+</html>
